@@ -1,0 +1,56 @@
+"""
+JARVIS AI Assistant - Main Application Entry Point
+Starts the FastAPI server and initializes all core components.
+"""
+
+import uvicorn
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from api.routes import router
+from config import settings
+
+# Create FastAPI application
+app = FastAPI(
+    title="JARVIS AI Assistant",
+    description="A powerful AI assistant with voice interaction and extensible skills",
+    version="1.0.0"
+)
+
+# Configure CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Allow all origins for development
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Include API routes
+app.include_router(router)
+
+@app.get("/")
+async def root():
+    """Root endpoint - API health check"""
+    return {
+        "name": "JARVIS AI Assistant",
+        "version": "1.0.0",
+        "status": "online",
+        "message": "Welcome to JARVIS. How may I assist you today?"
+    }
+
+if __name__ == "__main__":
+    print("=" * 60)
+    print("🤖 JARVIS AI Assistant v1.0.0")
+    print("=" * 60)
+    print(f"🚀 Starting server on {settings.HOST}:{settings.PORT}")
+    print(f"📡 API documentation: http://{settings.HOST}:{settings.PORT}/docs")
+    print(f"🧠 AI Model: {settings.OLLAMA_MODEL}")
+    print("=" * 60)
+    
+    uvicorn.run(
+        "main:app",
+        host=settings.HOST,
+        port=settings.PORT,
+        reload=settings.DEBUG,
+        log_level="info"
+    )
