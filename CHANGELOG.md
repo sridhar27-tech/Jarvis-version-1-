@@ -1,0 +1,72 @@
+# Changelog
+
+All notable changes to JARVIS AI Assistant will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2024-01-01
+
+### Added
+- **Core AI Brain**: Ollama integration with Llama 3 model support
+- **Backend API**: FastAPI server with REST endpoints
+- **Desktop Application**: Electron + React app with Iron Man themed UI
+- **CLI Interface**: Command-line tool with multiple interaction modes
+- **Voice Input**: Speech recognition with microphone support (Windows compatible)
+- **Voice Output**: Text-to-speech using pyttsx3
+- **Conversation Memory**: JSON file-based persistent storage
+- **Skills System**: Extensible architecture for adding new capabilities
+  - Greet Skill: Responds to greetings
+  - Time Skill: Provides current time and date
+  - Web Search Skill: DuckDuckGo integration
+- **API Endpoints**:
+  - POST /chat - Text-based conversation
+  - POST /voice - Voice input processing
+  - GET /status - System health check
+  - GET /history - Conversation retrieval
+  - DELETE /history - Clear conversation
+- **UI Components**:
+  - ChatWindow with scrollable message display
+  - MessageBubble with user/JARVIS styling
+  - VoiceButton with animated microphone
+  - StatusBar showing connection status
+- **Error Handling**: Comprehensive error management across all layers
+- **Documentation**: Complete README with setup and usage instructions
+
+### Technical Details
+- Python 3.8+ backend with FastAPI framework
+- Node.js 18+ desktop application
+- Ollama as local LLM provider (no API keys required)
+- CORS enabled for cross-origin requests
+- Pydantic schemas for request/response validation
+- React hooks for state management
+- Vite for fast development and building
+- Click for CLI command structure
+
+### Dependencies
+- Backend: fastapi, uvicorn, ollama, speech_recognition, pyttsx3, duckduckgo_search
+- Desktop: electron, react, vite, axios
+- CLI: click, requests
+
+### Known Limitations
+- Voice input requires microphone permissions
+- Ollama must be running locally
+- Windows-optimized (cross-platform support planned)
+
+## [Unreleased]
+
+### Planned Features
+- Weather skill integration
+- Calendar and reminder system
+- Multi-language support
+- Cloud synchronization
+- Mobile companion app
+- Custom voice profiles
+- Plugin marketplace
+- Advanced context understanding
+- System automation capabilities
+- Smart home integration
+
+---
+
+For more information, visit the project repository or read the README.md file.
