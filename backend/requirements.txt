@@ -6,7 +6,7 @@ uvicorn[standard]==0.24.0
 pydantic==2.5.0
 
 # Database (v2.0)
-sqlalchemy==2.0.23
+sqlalchemy>=2.1.9
 alembic==1.13.0
 
 # AI/LLM
