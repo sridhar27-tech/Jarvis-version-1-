@@ -1,0 +1,28 @@
+Generic single-database configuration for JARVIS v2.0
+
+## Usage
+
+Generate a new migration:
+```
+alembic revision --autogenerate -m "description"
+```
+
+Apply migrations:
+```
+alembic upgrade head
+```
+
+Downgrade one version:
+```
+alembic downgrade -1
+```
+
+View current version:
+```
+alembic current
+```
+
+View migration history:
+```
+alembic history
+```
