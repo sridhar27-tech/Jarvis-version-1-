@@ -1,0 +1,21 @@
+# JARVIS AI Assistant - Python Dependencies
+
+# Web Framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+
+# AI/LLM
+ollama==0.1.6
+
+# Voice Input/Output
+SpeechRecognition==3.10.0
+pyttsx3==2.90
+PyAudio==0.2.14
+
+# Web Search
+duckduckgo-search==4.1.1
+
+# Utilities
+python-multipart==0.0.6
+requests==2.31.0
