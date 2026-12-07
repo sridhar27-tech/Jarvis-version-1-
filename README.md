@@ -1,34 +1,62 @@
-# JARVIS - AI Assistant v1.0.0
+# JARVIS - AI Assistant v2.0.0
 
-A powerful JARVIS-like AI assistant with voice interaction, desktop app, and CLI interface. Built with Ollama (Llama 3), FastAPI, Electron, and React.
+A powerful JARVIS-like AI assistant with voice interaction, multi-user support, RAG system, and extensive integrations. Built with Ollama, FastAPI, Electron, and React.
 
-## 🎯 Features
+## 🎯 Key Features v2.0
 
-- **Local AI Brain**: Powered by Ollama with Llama 3 (no API keys required)
-- **Voice Interaction**: Speech recognition and text-to-speech
-- **Desktop App**: Beautiful dark Iron Man themed Electron interface
-- **CLI Interface**: Terminal-based interaction with Click
-- **Conversation Memory**: Persistent conversation history
-- **Extensible Skills**: Time, greetings, web search, and more
+### Core Enhancements
+- **Multi-user Support**: User authentication with JWT, individual profiles and settings
+- **SQLite Database**: Persistent storage for conversations, messages, and user data
+- **Plugin System**: Dynamic skill loading and hot reload capability
+- **Context Engine**: Advanced conversation awareness with summarization and entity extraction
+
+### AI Improvements
+- **Multi-model Support**: Switch between Ollama models (Llama3, Mistral, CodeLlama)
+- **RAG System**: Local document ingestion with vector embeddings (ChromaDB)
+- **Personality Modes**: Professional, casual, technical, and creative response styles
+- **Emotion Detection**: Sentiment analysis to adjust responses
+
+### Advanced Voice
+- **Wake Word Detection**: "Hey JARVIS" activation with Porcupine/Vosk
+- **Voice Cloning**: Custom TTS voices with Coqui TTS or ElevenLabs
+- **Multi-language**: Support for English, Spanish, French, German, Hindi
+- **Audio Processing**: Noise reduction, echo cancellation, VAD
+
+### Integrations
+- **Smart Home**: Home Assistant integration, MQTT client
+- **Calendar**: Google Calendar API for events and scheduling
+- **Email**: Gmail integration for reading and sending emails
+- **Music**: Spotify API for playback control
+- **Browser Automation**: Selenium for web scraping and form filling
+- **Weather**: OpenWeatherMap integration
+- **News**: RSS feed aggregator with summarization
+
+### Security & Performance
+- **JWT Authentication**: Secure token-based authentication
+- **Rate Limiting**: Per-user rate limits and DDoS protection
+- **Caching**: Redis integration for response caching
+- **Encryption**: Encrypted conversation storage
 
 ## 📋 Prerequisites
 
-1. **Python 3.8+**: Download from [python.org](https://python.org)
+1. **Python 3.10+**: Download from [python.org](https://python.org)
 2. **Node.js 18+**: Download from [nodejs.org](https://nodejs.org)
 3. **Ollama**: Download and install from [ollama.com](https://ollama.com)
+4. **Redis** (Optional): For caching - [redis.io](https://redis.io)
 
-## 🚀 Setup Instructions
+## 🚀 Quick Start
 
 ### Step 1: Install Ollama and Pull Model
 
 ```bash
 # Install Ollama from https://ollama.com/download
 
-# After installation, pull the Llama 3 model
+# Pull the Llama 3 model
 ollama pull llama3
 
-# Alternative: If llama3 is unavailable, use mistral
+# Alternative models:
 ollama pull mistral
+ollama pull codellama
 ```
 
 ### Step 2: Setup Backend
@@ -36,7 +64,7 @@ ollama pull mistral
 ```bash
 cd backend
 
-# Create virtual environment (recommended)
+# Create virtual environment
 python -m venv venv
 
 # Activate virtual environment
@@ -47,7 +75,22 @@ source venv/bin/activate
 
 # Install dependencies
 pip install -r requirements.txt
+
+# Setup environment variables
+cp ../.env.example .env
+# Edit .env with your configuration
+
+# Initialize database
+python -c "from database import init_db; init_db()"
+
+# Run migrations (optional)
+alembic upgrade head
+
+# Start backend server
+python main.py
 ```
+
+Backend will be available at `http://localhost:8000`
 
 ### Step 3: Setup Desktop App
 
@@ -56,85 +99,182 @@ cd desktop
 
 # Install dependencies
 npm install
+
+# Start development server
+npm run dev
 ```
 
-### Step 4: Setup CLI (Optional)
+Desktop app will open automatically.
+
+### Step 4: CLI Usage
 
 ```bash
 cd cli
 
-# Install in development mode
+# Install CLI tool
 pip install -e .
+
+# Run JARVIS
+jarvis
+
+# Or with specific options
+jarvis --voice  # Enable voice input
+jarvis chat     # Start chat session
+jarvis config   # View configuration
 ```
 
-## 🎮 Usage
+## 📚 API Documentation
 
-### Running the Backend Server
+Once the backend is running, visit:
+- **Interactive API Docs**: http://localhost:8000/docs
+- **Alternative Docs**: http://localhost:8000/redoc
 
+### Authentication
+
+#### Register a new user
 ```bash
-cd backend
-python main.py
+POST /auth/register
+{
+  "username": "john_doe",
+  "email": "john@example.com",
+  "password": "securepassword123",
+  "full_name": "John Doe"
+}
 ```
 
-The server will start on `http://localhost:8000`
-
-### Running the Desktop App
-
+#### Login
 ```bash
-cd desktop
-
-# Development mode
-npm run dev
-
-# Production build
-npm run build
-npm run start
+POST /auth/login
+{
+  "username": "john_doe",
+  "password": "securepassword123"
+}
 ```
 
-### Using the CLI
+Returns access_token and refresh_token for authenticated requests.
 
+#### Using the API
 ```bash
-# Interactive chat mode
-python cli/jarvis_cli.py chat
+# Include token in Authorization header
+Authorization: Bearer <your_access_token>
 
-# Ask a single question
-python cli/jarvis_cli.py ask "What time is it?"
+# Or use API key
+X-API-Key: <your_api_key>
+```
 
-# Voice interaction
-python cli/jarvis_cli.py voice
+### Core Endpoints
 
-# View conversation history
-python cli/jarvis_cli.py history
+#### Conversations
+- `POST /conversations` - Create new conversation
+- `GET /conversations` - List user's conversations
+- `GET /conversations/{id}` - Get specific conversation
+- `PATCH /conversations/{id}` - Update conversation metadata
+- `DELETE /conversations/{id}` - Delete conversation
 
-# Clear history
-python cli/jarvis_cli.py clear
+#### Messages
+- `POST /conversations/{id}/messages` - Add message to conversation
+- `GET /conversations/{id}/messages` - Get conversation messages
 
-# Check status
-python cli/jarvis_cli.py status
+#### User Settings
+- `GET /users/me/settings` - Get user settings
+- `PATCH /users/me/settings` - Update settings
+- `GET /users/me/stats` - Get user statistics
+
+## 🔧 Configuration
+
+### Environment Variables
+
+Copy `.env.example` to `.env` and configure:
+
+```env
+# Database
+DATABASE_URL=sqlite:///./data/jarvis.db
+
+# Authentication
+JWT_SECRET_KEY=your-secret-key-here
+
+# AI Models
+OLLAMA_MODEL=llama3
+OPENAI_API_KEY=optional
+ANTHROPIC_API_KEY=optional
+
+# Integrations
+SPOTIFY_CLIENT_ID=your_spotify_id
+GOOGLE_CLIENT_ID=your_google_id
+HOME_ASSISTANT_URL=http://homeassistant.local:8123
+OPENWEATHERMAP_API_KEY=your_weather_key
+
+# Voice
+PORCUPINE_ACCESS_KEY=your_porcupine_key
+ELEVENLABS_API_KEY=your_elevenlabs_key
+```
+
+### User Settings
+
+Customize your experience through the settings API:
+
+```json
+{
+  "preferred_model": "llama3",
+  "personality_mode": "professional",
+  "voice_enabled": true,
+  "voice_language": "en",
+  "theme": "dark",
+  "wake_word": "hey jarvis"
+}
 ```
 
 ## 🏗️ Project Structure
 
 ```
 jarvis/
-├── backend/              # FastAPI backend server
-│   ├── main.py          # Application entry point
-│   ├── config.py        # Configuration settings
-│   ├── requirements.txt # Python dependencies
-│   ├── core/            # Core functionality
-│   │   ├── brain.py     # Ollama LLM integration
-│   │   ├── memory.py    # Conversation history
-│   │   ├── voice.py     # Voice I/O engine
-│   │   └── skills/      # Extensible skills system
-│   └── api/             # API routes and schemas
-├── desktop/             # Electron + React desktop app
-│   ├── electron/        # Electron main process
-│   └── renderer/        # React frontend
+├── backend/              # FastAPI backend
+│   ├── alembic/         # Database migrations
+│   ├── api/             # API routes
+│   ├── auth/            # Authentication
+│   ├── core/            # AI brain, voice, skills
+│   ├── database/        # SQLAlchemy models & CRUD
+│   └── main.py          # Application entry point
+├── desktop/             # Electron app
+│   ├── src/
+│   │   ├── components/  # React components
+│   │   └── App.jsx      # Main app
+│   └── main.js          # Electron main process
 ├── cli/                 # Command-line interface
-└── README.md
+│   └── jarvis_cli.py    # CLI implementation
+├── data/                # Database and storage
+└── .env.example         # Environment configuration template
 ```
 
-## 🛠️ Adding New Skills
+## 🧪 Development
+
+### Running Tests
+
+```bash
+cd backend
+pytest
+
+cd desktop
+npm test
+```
+
+### Database Migrations
+
+```bash
+# Create new migration
+alembic revision --autogenerate -m "description"
+
+# Apply migrations
+alembic upgrade head
+
+# Rollback one version
+alembic downgrade -1
+
+# Migrate from v1.0 JSON
+python -m database.migrate_from_json
+```
+
+### Adding Skills
 
 Create a new skill in `backend/core/skills/`:
 
@@ -142,79 +282,96 @@ Create a new skill in `backend/core/skills/`:
 from .base_skill import BaseSkill
 
 class MySkill(BaseSkill):
-    def can_handle(self, query: str) -> bool:
-        return "keyword" in query.lower()
+    def __init__(self):
+        super().__init__(
+            name="my_skill",
+            description="My custom skill",
+            triggers=["keyword1", "keyword2"]
+        )
     
-    def execute(self, query: str) -> str:
-        return "Response to the query"
+    def execute(self, query: str, context: dict) -> str:
+        return "Skill response"
 ```
 
-Register it in `backend/core/skills/__init__.py`
+## 🐳 Docker Deployment
 
-## 🔧 Configuration
+```bash
+# Build and run with Docker Compose
+docker-compose up -d
 
-Edit `backend/config.py` to customize:
-- Ollama model selection
-- API server host/port
-- Memory storage location
-- Voice settings
+# Or build manually
+docker build -t jarvis-backend ./backend
+docker run -p 8000:8000 jarvis-backend
+```
 
-## 🎨 Themes
+## 📱 Mobile App
 
-The desktop app features a dark Iron Man aesthetic with:
-- Black background with cyan/blue accents
-- Glowing effects on interactive elements
-- Animated voice input button
-- Smooth message transitions
+React Native app available in the `mobile/` directory:
 
-## 📝 API Endpoints
-
-- `POST /chat` - Send text message
-- `POST /voice` - Send voice input
-- `GET /status` - Get system status
-- `GET /history` - Retrieve conversation history
-- `DELETE /history` - Clear conversation history
-
-## 🐛 Troubleshooting
-
-### Ollama Connection Issues
-- Ensure Ollama is running: `ollama serve`
-- Verify model is installed: `ollama list`
-
-### Voice Not Working
-- Check microphone permissions
-- Install PyAudio if needed: `pip install pyaudio`
-- Windows users: May need to install Visual C++ Build Tools
-
-### Desktop App Issues
-- Clear node_modules: `rm -rf node_modules && npm install`
-- Check backend is running on port 8000
-
-## 📄 License
-
-MIT License - Feel free to modify and distribute
+```bash
+cd mobile
+npm install
+npm run android  # or npm run ios
+```
 
 ## 🤝 Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Open a Pull Request
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
-## 🗺️ Roadmap
+## 📄 License
 
-- [ ] Add more skills (weather, calendar, reminders)
-- [ ] Multi-language support
-- [ ] Mobile companion app
-- [ ] Cloud sync for conversations
-- [ ] Plugin system for third-party skills
-- [ ] Voice customization options
+MIT License - see [LICENSE](LICENSE)
 
-## 👨‍💻 Author
+## 🆘 Troubleshooting
 
-Built with ❤️ for the AI assistant enthusiasts
+### Ollama Connection Issues
+```bash
+# Check if Ollama is running
+curl http://localhost:11434/api/tags
+
+# Start Ollama service
+ollama serve
+```
+
+### Database Issues
+```bash
+# Reset database
+rm data/jarvis.db
+python -c "from database import init_db; init_db()"
+```
+
+### Authentication Issues
+- Ensure JWT_SECRET_KEY is set in .env
+- Check token expiration (default 30 minutes)
+- Regenerate API key if needed
+
+## 🔗 Resources
+
+- [Documentation](https://github.com/sridhar27-tech/Jarvis-version-1-/wiki)
+- [API Reference](http://localhost:8000/docs)
+- [Ollama Models](https://ollama.com/library)
+- [Discord Community](https://discord.gg/jarvis)
+
+## 📊 Version History
+
+### v2.0.0 (Current)
+- Multi-user support with authentication
+- SQLite database with Alembic migrations
+- RAG system with ChromaDB
+- Advanced voice features
+- Extensive integrations (Spotify, Google, Home Assistant, etc.)
+- Mobile app
+- API documentation
+- Docker support
+- CI/CD pipelines
+
+### v1.0.0
+- Initial release
+- Single-user local AI assistant
+- Basic voice interaction
+- Desktop and CLI interfaces
+- JSON-based storage
 
 ---
 
-**Note**: This is v1.0.0 - Your personal JARVIS is ready to assist you!
+Built with ❤️ by the JARVIS team
