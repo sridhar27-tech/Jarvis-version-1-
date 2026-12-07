@@ -8,6 +8,12 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from api.routes import router
 from api.auth_routes import router as auth_router
+from api.middleware import (
+    RequestLoggingMiddleware,
+    RateLimitMiddleware,
+    ErrorHandlingMiddleware,
+    CORSHeadersMiddleware
+)
 from config import settings
 from database import init_db
 
@@ -29,6 +35,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Add custom middleware (order matters - last added runs first)
+app.add_middleware(CORSHeadersMiddleware)
+app.add_middleware(ErrorHandlingMiddleware)
+app.add_middleware(RequestLoggingMiddleware)
+app.add_middleware(RateLimitMiddleware, requests_per_minute=60)
 
 # Include API routes
 app.include_router(router)
@@ -52,6 +64,7 @@ if __name__ == "__main__":
     print(f"📡 API documentation: http://{settings.HOST}:{settings.PORT}/docs")
     print(f"🧠 AI Model: {settings.OLLAMA_MODEL}")
     print(f"🔐 Authentication: JWT-based")
+    print(f"🛡️  Rate Limit: 60 requests/minute")
     print("=" * 60)
     
     uvicorn.run(
