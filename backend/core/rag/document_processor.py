@@ -21,6 +21,8 @@ try:
 except ImportError:
     DocxDocument = None
 
+from .text_preprocessor import TextPreprocessor, create_preprocessor
+
 logger = logging.getLogger(__name__)
 
 
@@ -32,17 +34,26 @@ class DocumentProcessor:
     
     SUPPORTED_FORMATS = {'.pdf', '.txt', '.docx', '.doc'}
     
-    def __init__(self, default_chunk_size: int = 1000, default_overlap: int = 200):
+    def __init__(self, default_chunk_size: int = 1000, default_overlap: int = 200, use_preprocessing: bool = True):
         """
         Initialize document processor
         
         Args:
             default_chunk_size: Default size for text chunks
             default_overlap: Default overlap between chunks
+            use_preprocessing: Whether to apply text preprocessing
         """
         self.default_chunk_size = default_chunk_size
         self.default_overlap = default_overlap
-        logger.info(f"DocumentProcessor initialized (chunk_size={default_chunk_size}, overlap={default_overlap})")
+        self.use_preprocessing = use_preprocessing
+        
+        # Initialize text preprocessor
+        if use_preprocessing:
+            self.preprocessor = create_preprocessor(preset="balanced")
+        else:
+            self.preprocessor = None
+        
+        logger.info(f"DocumentProcessor initialized (chunk_size={default_chunk_size}, overlap={default_overlap}, preprocessing={use_preprocessing})")
     
     def process_document(
         self, 
@@ -86,6 +97,12 @@ class DocumentProcessor:
         if not text.strip():
             logger.warning(f"No text extracted from {file_path.name}")
             return []
+        
+        # Apply preprocessing if enabled
+        if self.use_preprocessing and self.preprocessor:
+            original_length = len(text)
+            text = self.preprocessor.preprocess(text)
+            logger.debug(f"Preprocessed text: {original_length} -> {len(text)} chars")
         
         # Generate document metadata
         doc_metadata = self._generate_metadata(file_path, metadata)
@@ -287,6 +304,38 @@ class DocumentProcessor:
             start = end - overlap if end < len(text) else len(text)
         
         logger.debug(f"Text split into {len(chunks)} chunks")
+        return chunks
+    
+    def semantic_chunk_text(
+        self,
+        text: str,
+        max_chunk_size: int = 1000,
+        min_chunk_size: int = 100,
+        overlap: int = 50
+    ) -> List[str]:
+        """
+        Split text into semantic chunks based on paragraphs and sentences
+        
+        Args:
+            text: Input text
+            max_chunk_size: Maximum characters per chunk
+            min_chunk_size: Minimum characters per chunk
+            overlap: Overlap between chunks
+            
+        Returns:
+            List[str]: Semantic text chunks
+        """
+        if not self.preprocessor:
+            # Fallback to regular chunking if preprocessor not available
+            return self.chunk_text(text, max_chunk_size, overlap)
+        
+        chunk_dicts = self.preprocessor.semantic_chunk(
+            text, max_chunk_size, min_chunk_size, overlap
+        )
+        
+        # Extract just the text from chunk dictionaries
+        chunks = [chunk['text'] for chunk in chunk_dicts]
+        logger.debug(f"Text split into {len(chunks)} semantic chunks")
         return chunks
     
     def process_batch(
