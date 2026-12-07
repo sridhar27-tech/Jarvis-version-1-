@@ -7,13 +7,18 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from api.routes import router
+from api.auth_routes import router as auth_router
 from config import settings
+from database import init_db
+
+# Initialize database
+init_db()
 
 # Create FastAPI application
 app = FastAPI(
     title="JARVIS AI Assistant",
     description="A powerful AI assistant with voice interaction and extensible skills",
-    version="1.0.0"
+    version="2.0.0"
 )
 
 # Configure CORS
@@ -27,24 +32,26 @@ app.add_middleware(
 
 # Include API routes
 app.include_router(router)
+app.include_router(auth_router)
 
 @app.get("/")
 async def root():
     """Root endpoint - API health check"""
     return {
         "name": "JARVIS AI Assistant",
-        "version": "1.0.0",
+        "version": "2.0.0",
         "status": "online",
-        "message": "Welcome to JARVIS. How may I assist you today?"
+        "message": "Welcome to JARVIS v2.0. How may I assist you today?"
     }
 
 if __name__ == "__main__":
     print("=" * 60)
-    print("🤖 JARVIS AI Assistant v1.0.0")
+    print("🤖 JARVIS AI Assistant v2.0.0")
     print("=" * 60)
     print(f"🚀 Starting server on {settings.HOST}:{settings.PORT}")
     print(f"📡 API documentation: http://{settings.HOST}:{settings.PORT}/docs")
     print(f"🧠 AI Model: {settings.OLLAMA_MODEL}")
+    print(f"🔐 Authentication: JWT-based")
     print("=" * 60)
     
     uvicorn.run(
