@@ -10,6 +10,7 @@ from api.routes import router
 from api.auth_routes import router as auth_router
 from api.user_routes import router as user_router
 from api.conversation_routes import router as conversation_router
+from api.model_routes import router as model_router
 from api.middleware import (
     RequestLoggingMiddleware,
     RateLimitMiddleware,
@@ -49,6 +50,7 @@ app.include_router(router)
 app.include_router(auth_router)
 app.include_router(user_router)
 app.include_router(conversation_router)
+app.include_router(model_router)
 
 @app.get("/")
 async def root():

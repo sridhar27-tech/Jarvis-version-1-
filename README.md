@@ -180,6 +180,47 @@ X-API-Key: <your_api_key>
 - `PATCH /users/me/settings` - Update settings
 - `GET /users/me/stats` - Get user statistics
 
+#### AI Models (New in v2.0)
+- `GET /models` - List all available AI models with filtering
+- `GET /models/{model_id}` - Get detailed model information
+- `POST /models/switch` - Switch the active AI model
+- `POST /models/test` - Test a model with a sample prompt
+- `GET /models/providers/list` - List providers and their models
+- `GET /models/capabilities/list` - List capabilities by models
+
+**Example: Switch Model**
+```bash
+POST /models/switch
+{
+  "model_id": "claude-3-sonnet-20240229"
+}
+```
+
+**Example: List Available Models**
+```bash
+GET /models?available_only=true&capability=code
+
+Response:
+{
+  "models": [
+    {
+      "id": "llama3",
+      "name": "Llama 3",
+      "provider": "ollama",
+      "capabilities": ["chat", "code"],
+      "context_window": 8192,
+      "max_tokens": 4096,
+      "cost_per_1k_tokens": 0.0,
+      "requires_api_key": false,
+      "is_available": true,
+      "description": "Meta's Llama 3 - Powerful general-purpose model"
+    }
+  ],
+  "total": 5,
+  "default_model": "llama3"
+}
+```
+
 ## 🔧 Configuration
 
 ### Environment Variables
