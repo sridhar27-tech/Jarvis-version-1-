@@ -8,6 +8,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from api.routes import router
 from api.auth_routes import router as auth_router
+from api.user_routes import router as user_router
+from api.conversation_routes import router as conversation_router
 from api.middleware import (
     RequestLoggingMiddleware,
     RateLimitMiddleware,
@@ -45,6 +47,8 @@ app.add_middleware(RateLimitMiddleware, requests_per_minute=60)
 # Include API routes
 app.include_router(router)
 app.include_router(auth_router)
+app.include_router(user_router)
+app.include_router(conversation_router)
 
 @app.get("/")
 async def root():
