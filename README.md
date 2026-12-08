@@ -1,6 +1,7 @@
 # JARVIS - AI Assistant v2.0.0
 
 A powerful JARVIS-like AI assistant with voice interaction, multi-user support, RAG system, and extensive integrations. Built with Ollama, FastAPI, Electron, and React.
+currently developing the next version of the prototype for jarvis but gonna name it as friday
 
 ## 🎯 Key Features v2.0
 
