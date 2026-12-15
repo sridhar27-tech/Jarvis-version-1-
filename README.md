@@ -417,3 +417,4 @@ python -c "from database import init_db; init_db()"
 ---
 
 Built with ❤️ by the JARVIS team
+and currently version 2 is under development 
