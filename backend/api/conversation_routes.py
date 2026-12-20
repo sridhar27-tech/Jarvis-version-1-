@@ -12,6 +12,7 @@ from datetime import datetime
 from database import get_db, crud
 from auth import get_current_user
 from core.context_engine import context_engine
+from core.entity_extractor import entity_extractor
 
 router = APIRouter(prefix="/conversations", tags=["Conversations"])
 
@@ -505,4 +506,144 @@ async def analyze_conversation(
         "metrics": analysis,
         "created_at": conversation.created_at,
         "last_message_at": conversation.last_message_at
+    }
+
+
+@router.post("/{conversation_id}/extract-entities", response_model=dict)
+async def extract_conversation_entities(
+    conversation_id: str,
+    update_conversation: bool = Query(True, description="Update conversation with extracted entities"),
+    current_user = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Extract entities and topics from conversation
+    """
+    conversation = crud.get_conversation(db, conversation_id)
+    
+    if not conversation:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Conversation not found"
+        )
+    
+    if conversation.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied"
+        )
+    
+    # Get messages
+    messages = crud.get_conversation_messages(db, conversation_id)
+    
+    if not messages:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot extract entities from empty conversation"
+        )
+    
+    # Format messages
+    message_list = [
+        {
+            "role": msg.role, 
+            "content": msg.content,
+            "timestamp": msg.created_at.isoformat()
+        }
+        for msg in messages
+    ]
+    
+    # Extract entities and topics
+    entity_data = entity_extractor.track_conversation_entities(message_list)
+    
+    # Update conversation if requested
+    if update_conversation:
+        # Convert entities to simpler format for database
+        db_entities = {}
+        for category, items in entity_data.get("entities", {}).items():
+            db_entities[category] = list(items.keys())
+        
+        crud.update_conversation(
+            db,
+            conversation_id,
+            entities=db_entities,
+            topics=entity_data.get("topics", [])
+        )
+    
+    return {
+        "conversation_id": conversation_id,
+        "entities": entity_data.get("entities", {}),
+        "topics": entity_data.get("topics", []),
+        "entity_count": entity_data.get("entity_count", 0),
+        "topic_count": entity_data.get("topic_count", 0),
+        "updated": update_conversation
+    }
+
+
+@router.post("/{conversation_id}/track-topics", response_model=dict)
+async def track_conversation_topics(
+    conversation_id: str,
+    current_user = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Track and analyze conversation topics over time
+    """
+    conversation = crud.get_conversation(db, conversation_id)
+    
+    if not conversation:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Conversation not found"
+        )
+    
+    if conversation.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied"
+        )
+    
+    # Get messages
+    messages = crud.get_conversation_messages(db, conversation_id)
+    
+    if not messages:
+        return {
+            "conversation_id": conversation_id,
+            "topics": [],
+            "message": "No messages to analyze"
+        }
+    
+    # Group messages by time segments for topic evolution
+    # Extract topics from early, middle, and late conversation
+    total = len(messages)
+    
+    segments = {
+        "early": messages[:max(5, total // 3)],
+        "middle": messages[max(5, total // 3):2 * total // 3] if total > 10 else [],
+        "late": messages[2 * total // 3:] if total > 10 else []
+    }
+    
+    topic_evolution = {}
+    
+    for segment_name, segment_messages in segments.items():
+        if segment_messages:
+            # Combine user messages for topic extraction
+            text = " ".join([
+                msg.content for msg in segment_messages 
+                if msg.role == "user"
+            ])
+            
+            if text:
+                topics = entity_extractor.extract_topics(text)
+                topic_evolution[segment_name] = topics
+    
+    # Update conversation topics with latest
+    if topic_evolution.get("late") or topic_evolution.get("middle"):
+        latest_topics = topic_evolution.get("late") or topic_evolution.get("middle")
+        crud.update_conversation(db, conversation_id, topics=latest_topics)
+    
+    return {
+        "conversation_id": conversation_id,
+        "topic_evolution": topic_evolution,
+        "current_topics": conversation.topics,
+        "message": "Topics tracked across conversation timeline"
     }
