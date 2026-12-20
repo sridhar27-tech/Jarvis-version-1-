@@ -60,6 +60,7 @@ class ChatResponse(BaseModel):
     model_used: str = Field(..., description="AI model used")
     timestamp: str = Field(..., description="Response timestamp")
     success: bool = Field(True, description="Request success status")
+    metadata: Optional[Dict[str, Any]] = Field(None, description="Additional response metadata")
     
     class Config:
         json_schema_extra = {
@@ -68,7 +69,8 @@ class ChatResponse(BaseModel):
                 "conversation_id": "user-123",
                 "model_used": "llama3",
                 "timestamp": "2024-01-01T15:30:00",
-                "success": True
+                "success": True,
+                "metadata": {}
             }
         }
 

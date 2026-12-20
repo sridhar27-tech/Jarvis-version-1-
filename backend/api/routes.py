@@ -68,6 +68,73 @@ async def chat(request: ChatRequest):
         logger.error(f"Chat error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+
+@router.post("/chat/rag", response_model=ChatResponse)
+async def chat_with_rag(request: ChatRequest):
+    """
+    Handle text-based chat interactions with RAG context injection.
+    Searches the knowledge base and uses relevant documents to enhance the response.
+    
+    Args:
+        request: Chat request with message
+        
+    Returns:
+        ChatResponse: AI response enhanced with RAG context
+    """
+    try:
+        logger.info(f"RAG-enhanced chat request: {request.message}")
+        
+        # Import RAG components
+        from core.rag import create_retriever
+        
+        # Add user message to memory
+        memory.add_message("user", request.message)
+        
+        # Search for relevant documents
+        retriever = create_retriever("documents")
+        rag_results = retriever.search(
+            query=request.message,
+            n_results=5,
+            preprocess_query=True
+        )
+        
+        logger.info(f"Found {len(rag_results)} relevant documents")
+        
+        # Use AI brain with RAG context
+        conversation_context = memory.get_conversation_context()
+        response_text = brain.think(
+            request.message,
+            conversation_context,
+            rag_context=rag_results
+        )
+        
+        # Add assistant response to memory
+        memory.add_message("assistant", response_text)
+        
+        # Prepare response with RAG metadata
+        return ChatResponse(
+            response=response_text,
+            conversation_id=request.conversation_id or "default",
+            model_used=brain.model,
+            timestamp=datetime.now().isoformat(),
+            success=True,
+            metadata={
+                "rag_enabled": True,
+                "documents_used": len(rag_results),
+                "sources": [
+                    {
+                        "filename": r.get('metadata', {}).get('filename'),
+                        "similarity": r.get('similarity')
+                    }
+                    for r in rag_results[:3]  # Top 3 sources
+                ]
+            }
+        )
+        
+    except Exception as e:
+        logger.error(f"RAG chat error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 @router.post("/voice", response_model=VoiceResponse)
 async def voice(request: VoiceRequest):
     """

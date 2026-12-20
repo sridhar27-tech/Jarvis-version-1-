@@ -48,13 +48,14 @@ class Brain:
             logger.error(f"Failed to connect to Ollama: {e}")
             return False
     
-    def think(self, query: str, conversation_history: Optional[List[Dict]] = None) -> str:
+    def think(self, query: str, conversation_history: Optional[List[Dict]] = None, rag_context: Optional[List[Dict]] = None) -> str:
         """
         Process a query and generate a response using the LLM.
         
         Args:
             query: User's input query
             conversation_history: Optional list of previous messages for context
+            rag_context: Optional list of RAG-retrieved documents for context
             
         Returns:
             str: Generated response from the AI
@@ -64,9 +65,16 @@ class Brain:
             messages = []
             
             # Add system prompt
+            system_content = self.system_prompt
+            
+            # Inject RAG context into system prompt if provided
+            if rag_context and len(rag_context) > 0:
+                context_text = self._format_rag_context(rag_context)
+                system_content += f"\n\n{context_text}"
+            
             messages.append({
                 "role": "system",
-                "content": self.system_prompt
+                "content": system_content
             })
             
             # Add conversation history if provided
@@ -87,6 +95,8 @@ class Brain:
             
             # Generate response using Ollama
             logger.info(f"Generating response for query: {query[:50]}...")
+            if rag_context:
+                logger.info(f"Using RAG context: {len(rag_context)} documents")
             
             response = self.client.chat(
                 model=self.model,
@@ -106,6 +116,38 @@ class Brain:
         except Exception as e:
             logger.error(f"Error generating response: {e}")
             return f"I apologize, but I encountered an error processing your request: {str(e)}"
+    
+    def _format_rag_context(self, rag_results: List[Dict]) -> str:
+        """
+        Format RAG search results into context for the LLM
+        
+        Args:
+            rag_results: List of RAG search results with text and metadata
+            
+        Returns:
+            str: Formatted context string
+        """
+        if not rag_results:
+            return ""
+        
+        context_parts = ["RELEVANT INFORMATION FROM KNOWLEDGE BASE:"]
+        context_parts.append("=" * 60)
+        
+        for idx, result in enumerate(rag_results, 1):
+            text = result.get('text', '').strip()
+            metadata = result.get('metadata', {})
+            similarity = result.get('similarity', 0.0)
+            
+            # Add document source info
+            filename = metadata.get('filename', 'Unknown')
+            context_parts.append(f"\n[Document {idx}: {filename} (relevance: {similarity:.2f})]")
+            context_parts.append(text)
+            context_parts.append("-" * 40)
+        
+        context_parts.append("\nPlease use the above information to answer the user's question accurately.")
+        context_parts.append("If the information is not sufficient, say so clearly.")
+        
+        return "\n".join(context_parts)
     
     def get_model_info(self) -> Dict[str, any]:
         """
