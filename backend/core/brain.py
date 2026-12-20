@@ -6,6 +6,7 @@ Handles interaction with Ollama LLM for AI-powered responses.
 import ollama
 from typing import Optional, Dict, List
 from config import settings
+from core.personality import personality_system, PersonalityMode
 import logging
 
 logging.basicConfig(level=logging.INFO)
@@ -20,6 +21,7 @@ class Brain:
         self.model = settings.OLLAMA_MODEL
         self.fallback_model = settings.OLLAMA_FALLBACK_MODEL
         self.system_prompt = settings.SYSTEM_PROMPT
+        self.personality_mode = PersonalityMode.PROFESSIONAL
         self._verify_connection()
     
     def _verify_connection(self) -> bool:
@@ -48,7 +50,7 @@ class Brain:
             logger.error(f"Failed to connect to Ollama: {e}")
             return False
     
-    def think(self, query: str, conversation_history: Optional[List[Dict]] = None, rag_context: Optional[List[Dict]] = None) -> str:
+    def think(self, query: str, conversation_history: Optional[List[Dict]] = None, rag_context: Optional[List[Dict]] = None, personality_mode: Optional[PersonalityMode] = None) -> str:
         """
         Process a query and generate a response using the LLM.
         
@@ -56,6 +58,7 @@ class Brain:
             query: User's input query
             conversation_history: Optional list of previous messages for context
             rag_context: Optional list of RAG-retrieved documents for context
+            personality_mode: Optional personality mode override
             
         Returns:
             str: Generated response from the AI
@@ -64,8 +67,9 @@ class Brain:
             # Build messages for context
             messages = []
             
-            # Add system prompt
-            system_content = self.system_prompt
+            # Get personality-aware system prompt
+            mode = personality_mode or self.personality_mode
+            system_content = personality_system.get_system_prompt(mode)
             
             # Inject RAG context into system prompt if provided
             if rag_context and len(rag_context) > 0:
@@ -94,7 +98,7 @@ class Brain:
             })
             
             # Generate response using Ollama
-            logger.info(f"Generating response for query: {query[:50]}...")
+            logger.info(f"Generating response for query: {query[:50]}... (mode: {mode.value})")
             if rag_context:
                 logger.info(f"Using RAG context: {len(rag_context)} documents")
             
@@ -191,6 +195,30 @@ class Brain:
             return True
         except Exception:
             return False
+    
+    def set_personality_mode(self, mode: PersonalityMode) -> bool:
+        """
+        Set the personality mode for responses.
+        
+        Args:
+            mode: Personality mode to use
+            
+        Returns:
+            bool: Success status
+        """
+        if personality_system.set_mode(mode):
+            self.personality_mode = mode
+            return True
+        return False
+    
+    def get_personality_mode(self) -> PersonalityMode:
+        """
+        Get current personality mode.
+        
+        Returns:
+            PersonalityMode: Current mode
+        """
+        return self.personality_mode
 
 # Global brain instance
 brain = Brain()
