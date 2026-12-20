@@ -15,6 +15,7 @@ from api.rag_routes import router as rag_router
 from api.personality_routes import router as personality_router
 from api.voice_routes import router as voice_router
 from api.vosk_routes import router as vosk_router
+from api.tts_routes import router as tts_router
 from api.middleware import (
     RequestLoggingMiddleware,
     RateLimitMiddleware,
@@ -59,6 +60,7 @@ app.include_router(rag_router)
 app.include_router(personality_router)
 app.include_router(voice_router)
 app.include_router(vosk_router)
+app.include_router(tts_router)
 
 @app.get("/")
 async def root():

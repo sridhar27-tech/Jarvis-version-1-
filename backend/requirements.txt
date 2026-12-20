@@ -34,6 +34,11 @@ vosk==0.3.45
 # Wake Word Detection (v2.0)
 pvporcupine==3.0.2
 
+# Advanced TTS (v2.0)
+TTS==0.22.0
+soundfile==0.12.1
+scipy==1.11.4
+
 # Web Search
 duckduckgo-search==4.1.1
 
