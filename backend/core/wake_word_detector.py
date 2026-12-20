@@ -139,38 +139,31 @@ class WakeWordDetector:
     
     def _init_vosk(self):
         """
-        Initialize Vosk wake word detection.
+        Initialize Vosk wake word detection with automatic fallback.
         
         Requires: pip install vosk
+        Uses VoskFallbackRecognizer for robust model management
         """
         try:
-            from vosk import Model, KaldiRecognizer
-            import json
+            from .vosk_fallback import create_vosk_fallback
             
-            # Path to Vosk model (small model for wake word detection)
-            model_path = Path(__file__).parent.parent / "models" / "vosk-model-small-en-us-0.15"
+            # Create Vosk recognizer with automatic model download
+            self.detector = create_vosk_fallback(
+                language="en",
+                model_size="small",
+                sample_rate=self.sample_rate
+            )
             
-            if not model_path.exists():
-                logger.warning(f"Vosk model not found at {model_path}")
-                logger.info("Please download from: https://alphacephei.com/vosk/models")
-                logger.info("Extract to: backend/models/vosk-model-small-en-us-0.15")
-                raise FileNotFoundError("Vosk model not found")
+            if not self.detector or not self.detector.is_available():
+                raise RuntimeError("Vosk fallback recognizer initialization failed")
             
-            # Load model
-            model = Model(str(model_path))
-            self.detector = KaldiRecognizer(model, self.sample_rate)
-            
-            # Configure for wake word detection (partial results)
-            self.detector.SetMaxAlternatives(0)
-            self.detector.SetWords(True)
-            
-            logger.info(f"Vosk initialized for wake word '{self.wake_word}'")
+            logger.info(f"Vosk fallback initialized for wake word '{self.wake_word}'")
             
         except ImportError:
             logger.error("vosk not installed. Install with: pip install vosk")
             raise
         except Exception as e:
-            logger.error(f"Failed to initialize Vosk: {e}")
+            logger.error(f"Failed to initialize Vosk fallback: {e}")
             raise
     
     def _init_snowboy(self):
@@ -314,25 +307,27 @@ class WakeWordDetector:
             return False
     
     def _process_vosk(self, pcm: bytes) -> bool:
-        """Process audio with Vosk"""
+        """Process audio with Vosk fallback recognizer"""
         try:
-            import json
-            
-            # Accept audio data
-            if self.detector.AcceptWaveform(pcm):
-                result = json.loads(self.detector.Result())
-                text = result.get("text", "").lower()
-                
-                # Check if wake word is in transcribed text
-                if self.wake_word in text:
-                    return True
+            # Use the VoskFallbackRecognizer's detect_wake_word method
+            if hasattr(self.detector, 'detect_wake_word'):
+                return self.detector.detect_wake_word(pcm, self.wake_word)
             else:
-                # Check partial results too
-                partial = json.loads(self.detector.PartialResult())
-                text = partial.get("partial", "").lower()
+                # Legacy support for direct KaldiRecognizer
+                import json
                 
-                if self.wake_word in text:
-                    return True
+                if self.detector.AcceptWaveform(pcm):
+                    result = json.loads(self.detector.Result())
+                    text = result.get("text", "").lower()
+                    
+                    if self.wake_word in text:
+                        return True
+                else:
+                    partial = json.loads(self.detector.PartialResult())
+                    text = partial.get("partial", "").lower()
+                    
+                    if self.wake_word in text:
+                        return True
             
             return False
             
