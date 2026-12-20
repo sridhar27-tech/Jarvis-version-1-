@@ -11,6 +11,7 @@ from datetime import datetime
 
 from database import get_db, crud
 from auth import get_current_user
+from core.context_engine import context_engine
 
 router = APIRouter(prefix="/conversations", tags=["Conversations"])
 
@@ -342,3 +343,166 @@ async def get_conversation_stats(
     
     stats = crud.get_conversation_stats(db, conversation_id)
     return stats
+
+
+@router.post("/{conversation_id}/summarize", response_model=dict)
+async def summarize_conversation(
+    conversation_id: str,
+    force_update: bool = Query(False, description="Force regenerate summary even if exists"),
+    current_user = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Generate or update conversation summary using AI
+    """
+    conversation = crud.get_conversation(db, conversation_id)
+    
+    if not conversation:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Conversation not found"
+        )
+    
+    if conversation.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied"
+        )
+    
+    # Check if summary already exists
+    if conversation.summary and not force_update:
+        return {
+            "summary": conversation.summary,
+            "generated": False,
+            "message": "Using existing summary. Use force_update=true to regenerate."
+        }
+    
+    # Get all messages
+    messages = crud.get_conversation_messages(db, conversation_id)
+    
+    if not messages:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot summarize empty conversation"
+        )
+    
+    # Format messages for context engine
+    message_list = [
+        {"role": msg.role, "content": msg.content}
+        for msg in messages
+    ]
+    
+    # Generate summary
+    summary = context_engine.summarize_conversation(
+        message_list,
+        previous_summary=conversation.summary if force_update else None
+    )
+    
+    # Update conversation with summary
+    crud.update_conversation(db, conversation_id, summary=summary)
+    
+    # Also generate title if this is a new conversation
+    if conversation.title == "New Conversation" and len(messages) >= 3:
+        title = context_engine.generate_conversation_title(message_list)
+        crud.update_conversation(db, conversation_id, title=title)
+    
+    return {
+        "summary": summary,
+        "generated": True,
+        "message_count": len(messages),
+        "importance_score": context_engine.score_conversation_importance(summary)
+    }
+
+
+@router.get("/{conversation_id}/key-points", response_model=dict)
+async def get_conversation_key_points(
+    conversation_id: str,
+    max_points: int = Query(5, ge=1, le=10, description="Maximum key points to extract"),
+    current_user = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Extract key points from conversation summary
+    """
+    conversation = crud.get_conversation(db, conversation_id)
+    
+    if not conversation:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Conversation not found"
+        )
+    
+    if conversation.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied"
+        )
+    
+    # Ensure conversation has summary
+    if not conversation.summary:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Conversation must be summarized first. Use POST /conversations/{id}/summarize"
+        )
+    
+    # Extract key points
+    key_points = context_engine.extract_key_points(conversation.summary, max_points=max_points)
+    
+    return {
+        "conversation_id": conversation_id,
+        "summary": conversation.summary,
+        "key_points": key_points,
+        "count": len(key_points)
+    }
+
+
+@router.get("/{conversation_id}/analysis", response_model=dict)
+async def analyze_conversation(
+    conversation_id: str,
+    current_user = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Analyze conversation flow and provide insights
+    """
+    conversation = crud.get_conversation(db, conversation_id)
+    
+    if not conversation:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Conversation not found"
+        )
+    
+    if conversation.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied"
+        )
+    
+    # Get messages for analysis
+    messages = crud.get_conversation_messages(db, conversation_id)
+    
+    if not messages:
+        return {
+            "conversation_id": conversation_id,
+            "analysis": "No messages to analyze",
+            "metrics": {}
+        }
+    
+    # Format messages
+    message_list = [
+        {"role": msg.role, "content": msg.content}
+        for msg in messages
+    ]
+    
+    # Analyze conversation flow
+    analysis = context_engine.analyze_conversation_flow(message_list)
+    
+    return {
+        "conversation_id": conversation_id,
+        "title": conversation.title,
+        "summary": conversation.summary,
+        "metrics": analysis,
+        "created_at": conversation.created_at,
+        "last_message_at": conversation.last_message_at
+    }
