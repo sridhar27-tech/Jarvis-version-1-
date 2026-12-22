@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 import logging
 
 from ..core.multilanguage_manager import get_multilanguage_manager, LanguageInfo
+from ..core.language_detector import get_language_detector, LanguageDetectionResult
 from ..core.coqui_tts import create_coqui_tts
 from database import get_db
 from auth import get_current_user
@@ -36,6 +37,29 @@ class DetectLanguageResponse(BaseModel):
     language_name: str
     confidence: float
     detected_text: str
+
+
+class EnhancedDetectionRequest(BaseModel):
+    """Request for enhanced language detection"""
+    text: str
+    use_ensemble: bool = True
+    min_length: int = 10
+
+
+class EnhancedDetectionResponse(BaseModel):
+    """Enhanced language detection response"""
+    language_code: str
+    language_name: str
+    confidence: float
+    method: str
+    alternatives: List[Dict[str, float]] = []
+    detected_text: str
+
+
+class AudioDetectionRequest(BaseModel):
+    """Request for audio-based language detection"""
+    transcriptions: List[str]
+    weights: Optional[List[float]] = None
 
 
 class TranslateRequest(BaseModel):
@@ -95,9 +119,10 @@ async def detect_language(
     db: Session = Depends(get_db)
 ):
     """
-    Detect language of text.
+    Detect language of text using basic detection.
     
     Returns language code, name, and confidence score.
+    For enhanced detection with multiple backends, use /detect/enhanced
     """
     try:
         manager = get_multilanguage_manager()
@@ -123,6 +148,170 @@ async def detect_language(
         
     except Exception as e:
         logger.error(f"Language detection failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/detect/enhanced", response_model=EnhancedDetectionResponse)
+async def detect_language_enhanced(
+    request: EnhancedDetectionRequest,
+    current_user = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Enhanced language detection with multiple backends and ensemble detection.
+    
+    Uses langdetect, langid, and polyglot (if available) for higher accuracy.
+    Returns alternatives and detection method used.
+    """
+    try:
+        detector = get_language_detector()
+        manager = get_multilanguage_manager()
+        
+        # Detect language using enhanced detector
+        result = detector.detect(
+            text=request.text,
+            ensemble=request.use_ensemble,
+            min_length=request.min_length
+        )
+        
+        # Get language info
+        lang_info = manager.get_language_info(result.language)
+        
+        if not lang_info:
+            raise HTTPException(
+                status_code=500,
+                detail=f"Language info not found for: {result.language}"
+            )
+        
+        # Format alternatives
+        alternatives = [
+            {"language": lang, "confidence": conf}
+            for lang, conf in result.alternatives
+        ]
+        
+        return EnhancedDetectionResponse(
+            language_code=result.language,
+            language_name=lang_info.name,
+            confidence=result.confidence,
+            method=result.method,
+            alternatives=alternatives,
+            detected_text=request.text[:100]
+        )
+        
+    except Exception as e:
+        logger.error(f"Enhanced language detection failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/detect/audio", response_model=EnhancedDetectionResponse)
+async def detect_language_from_audio(
+    request: AudioDetectionRequest,
+    current_user = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Detect language from multiple audio transcriptions.
+    
+    Useful when you have multiple transcriptions of the same audio
+    or consecutive audio segments. Aggregates results for higher accuracy.
+    """
+    try:
+        detector = get_language_detector()
+        manager = get_multilanguage_manager()
+        
+        # Detect language from audio transcriptions
+        result = detector.detect_from_audio_text(
+            transcriptions=request.transcriptions,
+            weights=request.weights
+        )
+        
+        # Get language info
+        lang_info = manager.get_language_info(result.language)
+        
+        if not lang_info:
+            raise HTTPException(
+                status_code=500,
+                detail=f"Language info not found for: {result.language}"
+            )
+        
+        # Format alternatives
+        alternatives = [
+            {"language": lang, "confidence": conf}
+            for lang, conf in result.alternatives
+        ]
+        
+        # Combine transcriptions for display
+        combined_text = " | ".join(request.transcriptions)
+        
+        return EnhancedDetectionResponse(
+            language_code=result.language,
+            language_name=lang_info.name,
+            confidence=result.confidence,
+            method=result.method,
+            alternatives=alternatives,
+            detected_text=combined_text[:100]
+        )
+        
+    except Exception as e:
+        logger.error(f"Audio language detection failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/detect/statistics")
+async def get_detector_statistics(
+    current_user = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Get language detector statistics.
+    
+    Returns information about available detection backends,
+    cache size, and detection capabilities.
+    """
+    try:
+        detector = get_language_detector()
+        
+        # Get statistics
+        stats = detector.get_statistics()
+        
+        return {
+            "detectors": stats["detectors_available"],
+            "num_detectors": stats["num_detectors"],
+            "cache_size": stats["cache_size"],
+            "cache_max_size": stats["cache_max_size"],
+            "ensemble_available": stats["num_detectors"] > 1
+        }
+        
+    except Exception as e:
+        logger.error(f"Failed to get detector statistics: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/detect/cache/clear")
+async def clear_detection_cache(
+    current_user = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Clear language detection cache.
+    
+    Useful for freeing memory or forcing fresh detections.
+    """
+    try:
+        detector = get_language_detector()
+        
+        # Clear cache
+        detector.clear_cache()
+        
+        logger.info("Detection cache cleared")
+        
+        return {
+            "success": True,
+            "message": "Detection cache cleared"
+        }
+        
+    except Exception as e:
+        logger.error(f"Failed to clear cache: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 

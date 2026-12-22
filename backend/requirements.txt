@@ -39,6 +39,11 @@ TTS==0.22.0
 soundfile==0.12.1
 scipy==1.11.4
 
+# Language Detection & Translation (v2.0)
+langdetect==1.0.9
+langid==1.1.6
+deep-translator==1.11.4
+
 # Web Search
 duckduckgo-search==4.1.1
 

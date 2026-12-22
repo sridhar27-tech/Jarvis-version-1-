@@ -222,6 +222,81 @@ Response:
 }
 ```
 
+#### Multi-Language Support (New in v2.0)
+
+**Enhanced Language Detection**
+- `POST /api/languages/detect` - Basic language detection
+- `POST /api/languages/detect/enhanced` - Multi-backend ensemble detection  
+- `POST /api/languages/detect/audio` - Detect language from audio transcriptions
+- `GET /api/languages/detect/statistics` - Get detection statistics
+- `POST /api/languages/detect/cache/clear` - Clear detection cache
+
+**Language Management**
+- `GET /api/languages/list` - List all supported languages (12+)
+- `GET /api/languages/{code}` - Get language information
+- `POST /api/languages/translate` - Translate text between languages
+- `POST /api/languages/phrase` - Get common phrases in any language
+- `GET /api/languages/phrases/{code}` - Get all phrases for a language
+- `GET /api/languages/tts/model/{code}` - Get TTS model for language
+- `POST /api/languages/normalize` - Normalize language codes
+- `GET /api/languages/statistics` - Get language statistics
+
+**Example: Enhanced Detection**
+```bash
+POST /api/languages/detect/enhanced
+{
+  "text": "Bonjour, comment allez-vous?",
+  "use_ensemble": true,
+  "min_length": 10
+}
+
+Response:
+{
+  "language_code": "fr",
+  "language_name": "French",
+  "confidence": 0.95,
+  "method": "ensemble",
+  "alternatives": [
+    {"language": "en", "confidence": 0.03},
+    {"language": "es", "confidence": 0.02}
+  ],
+  "detected_text": "Bonjour, comment allez-vous?"
+}
+```
+
+**Example: Audio Language Detection**
+```bash
+POST /api/languages/detect/audio
+{
+  "transcriptions": [
+    "Hello, how are you?",
+    "I am doing well, thank you.",
+    "What can I help you with today?"
+  ],
+  "weights": [1.0, 1.0, 1.0]
+}
+
+Response:
+{
+  "language_code": "en",
+  "language_name": "English",
+  "confidence": 0.98,
+  "method": "audio_aggregate",
+  "alternatives": []
+}
+```
+
+**Supported Languages:**
+- English (en), Spanish (es), French (fr), German (de)
+- Hindi (hi), Italian (it), Portuguese (pt), Russian (ru)
+- Japanese (ja), Chinese (zh), Korean (ko), Arabic (ar)
+
+**Detection Backends:**
+- `langdetect`: Fast, accurate multi-language detection
+- `langid`: High-performance language identification
+- `polyglot`: NLP-powered detection with confidence scoring
+- `heuristic`: Fallback character-based detection
+
 ## 🔧 Configuration
 
 ### Environment Variables
