@@ -52,6 +52,9 @@ numpy==1.24.3
 # Web Search
 duckduckgo-search==4.1.1
 
+# Integrations (v2.0)
+aiohttp==3.9.1
+
 # Utilities
 python-multipart==0.0.6
 requests==2.31.0
