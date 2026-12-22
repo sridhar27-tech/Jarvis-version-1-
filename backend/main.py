@@ -18,6 +18,7 @@ from api.vosk_routes import router as vosk_router
 from api.tts_routes import router as tts_router
 from api.voice_cloning_routes import router as voice_cloning_router
 from api.language_routes import router as language_router
+from api.google_calendar_routes import router as google_calendar_router
 from api.middleware import (
     RequestLoggingMiddleware,
     RateLimitMiddleware,
@@ -65,6 +66,7 @@ app.include_router(vosk_router)
 app.include_router(tts_router)
 app.include_router(voice_cloning_router)
 app.include_router(language_router)
+app.include_router(google_calendar_router)
 
 @app.get("/")
 async def root():
