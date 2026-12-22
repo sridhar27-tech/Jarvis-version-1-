@@ -6,12 +6,14 @@ Collection of all available skills.
 from .greet import greet_skill
 from .time_skill import time_skill
 from .web_search import web_search_skill
+from .calendar_skill import calendar_skill
 
 # List of all available skills
 ALL_SKILLS = [
     greet_skill,
     time_skill,
-    web_search_skill
+    web_search_skill,
+    calendar_skill
 ]
 
 def get_skill_for_query(query: str):
