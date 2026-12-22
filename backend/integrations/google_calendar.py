@@ -408,6 +408,453 @@ class GoogleCalendarClient:
                 'valid': False,
                 'error': str(e)
             }
+    
+    # ============================================================
+    # CALENDAR EVENT CRUD OPERATIONS (Commit 75)
+    # ============================================================
+    
+    def create_event(self, user_id: int, event_data: Dict[str, Any], 
+                    calendar_id: str = 'primary') -> Dict[str, Any]:
+        """
+        Create a new calendar event.
+        
+        Args:
+            user_id: User ID
+            event_data: Event data dictionary with required fields
+            calendar_id: Calendar ID (defaults to primary)
+            
+        Returns:
+            Created event details
+            
+        Raises:
+            HTTPException: If user not authenticated or creation fails
+        """
+        service = self.get_service(user_id)
+        
+        try:
+            event = service.events().insert(
+                calendarId=calendar_id,
+                body=event_data
+            ).execute()
+            
+            logger.info(f"Created event for user {user_id}: {event.get('id')}")
+            return event
+            
+        except HttpError as e:
+            logger.error(f"Failed to create event for user {user_id}: {str(e)}")
+            raise HTTPException(
+                status_code=400,
+                detail=f"Failed to create calendar event: {str(e)}"
+            )
+    
+    def get_event(self, user_id: int, event_id: str, 
+                 calendar_id: str = 'primary') -> Dict[str, Any]:
+        """
+        Get a specific calendar event.
+        
+        Args:
+            user_id: User ID
+            event_id: Event ID
+            calendar_id: Calendar ID (defaults to primary)
+            
+        Returns:
+            Event details
+            
+        Raises:
+            HTTPException: If user not authenticated or retrieval fails
+        """
+        service = self.get_service(user_id)
+        
+        try:
+            event = service.events().get(
+                calendarId=calendar_id,
+                eventId=event_id
+            ).execute()
+            
+            return event
+            
+        except HttpError as e:
+            logger.error(f"Failed to get event for user {user_id}: {str(e)}")
+            raise HTTPException(
+                status_code=404,
+                detail=f"Event not found: {str(e)}"
+            )
+    
+    def update_event(self, user_id: int, event_id: str, 
+                    event_data: Dict[str, Any],
+                    calendar_id: str = 'primary') -> Dict[str, Any]:
+        """
+        Update an existing calendar event.
+        
+        Args:
+            user_id: User ID
+            event_id: Event ID
+            event_data: Updated event data
+            calendar_id: Calendar ID (defaults to primary)
+            
+        Returns:
+            Updated event details
+            
+        Raises:
+            HTTPException: If user not authenticated or update fails
+        """
+        service = self.get_service(user_id)
+        
+        try:
+            event = service.events().update(
+                calendarId=calendar_id,
+                eventId=event_id,
+                body=event_data
+            ).execute()
+            
+            logger.info(f"Updated event for user {user_id}: {event_id}")
+            return event
+            
+        except HttpError as e:
+            logger.error(f"Failed to update event for user {user_id}: {str(e)}")
+            raise HTTPException(
+                status_code=400,
+                detail=f"Failed to update calendar event: {str(e)}"
+            )
+    
+    def delete_event(self, user_id: int, event_id: str,
+                    calendar_id: str = 'primary') -> bool:
+        """
+        Delete a calendar event.
+        
+        Args:
+            user_id: User ID
+            event_id: Event ID
+            calendar_id: Calendar ID (defaults to primary)
+            
+        Returns:
+            True if successful
+            
+        Raises:
+            HTTPException: If user not authenticated or deletion fails
+        """
+        service = self.get_service(user_id)
+        
+        try:
+            service.events().delete(
+                calendarId=calendar_id,
+                eventId=event_id
+            ).execute()
+            
+            logger.info(f"Deleted event for user {user_id}: {event_id}")
+            return True
+            
+        except HttpError as e:
+            logger.error(f"Failed to delete event for user {user_id}: {str(e)}")
+            raise HTTPException(
+                status_code=400,
+                detail=f"Failed to delete calendar event: {str(e)}"
+            )
+    
+    def list_events(self, user_id: int,
+                   time_min: Optional[datetime] = None,
+                   time_max: Optional[datetime] = None,
+                   max_results: int = 50,
+                   calendar_id: str = 'primary',
+                   single_events: bool = True,
+                   order_by: str = 'startTime') -> List[Dict[str, Any]]:
+        """
+        List calendar events within a time range.
+        
+        Args:
+            user_id: User ID
+            time_min: Start time (defaults to now)
+            time_max: End time (defaults to 7 days from now)
+            max_results: Maximum number of results
+            calendar_id: Calendar ID (defaults to primary)
+            single_events: Expand recurring events
+            order_by: 'startTime' or 'updated'
+            
+        Returns:
+            List of event dictionaries
+            
+        Raises:
+            HTTPException: If user not authenticated or retrieval fails
+        """
+        service = self.get_service(user_id)
+        
+        # Set default time range
+        if time_min is None:
+            time_min = datetime.utcnow()
+        if time_max is None:
+            time_max = time_min + timedelta(days=7)
+        
+        try:
+            events_result = service.events().list(
+                calendarId=calendar_id,
+                timeMin=time_min.isoformat() + 'Z',
+                timeMax=time_max.isoformat() + 'Z',
+                maxResults=max_results,
+                singleEvents=single_events,
+                orderBy=order_by
+            ).execute()
+            
+            events = events_result.get('items', [])
+            
+            # Format events for easier consumption
+            formatted_events = []
+            for event in events:
+                formatted = {
+                    'id': event['id'],
+                    'summary': event.get('summary', 'No title'),
+                    'description': event.get('description'),
+                    'location': event.get('location'),
+                    'creator': event.get('creator', {}),
+                    'organizer': event.get('organizer', {}),
+                    'attendees': event.get('attendees', []),
+                    'status': event.get('status'),
+                    'html_link': event.get('htmlLink'),
+                    'created': event.get('created'),
+                    'updated': event.get('updated')
+                }
+                
+                # Parse start/end times
+                start = event.get('start', {})
+                end = event.get('end', {})
+                
+                if 'dateTime' in start:
+                    formatted['start'] = start['dateTime']
+                    formatted['start_date_only'] = False
+                else:
+                    formatted['start'] = start.get('date')
+                    formatted['start_date_only'] = True
+                    
+                if 'dateTime' in end:
+                    formatted['end'] = end['dateTime']
+                    formatted['end_date_only'] = False
+                else:
+                    formatted['end'] = end.get('date')
+                    formatted['end_date_only'] = True
+                
+                formatted_events.append(formatted)
+            
+            return formatted_events
+            
+        except HttpError as e:
+            logger.error(f"Failed to list events for user {user_id}: {str(e)}")
+            raise HTTPException(
+                status_code=400,
+                detail=f"Failed to list calendar events: {str(e)}"
+            )
+    
+    def search_events(self, user_id: int, query: str,
+                     time_min: Optional[datetime] = None,
+                     time_max: Optional[datetime] = None,
+                     max_results: int = 20,
+                     calendar_id: str = 'primary') -> List[Dict[str, Any]]:
+        """
+        Search events by query string.
+        
+        Args:
+            user_id: User ID
+            query: Search query string
+            time_min: Start time (defaults to 30 days ago)
+            time_max: End time (defaults to now)
+            max_results: Maximum number of results
+            calendar_id: Calendar ID (defaults to primary)
+            
+        Returns:
+            List of matching events
+            
+        Raises:
+            HTTPException: If user not authenticated or search fails
+        """
+        service = self.get_service(user_id)
+        
+        # Set default time range
+        if time_min is None:
+            time_min = datetime.utcnow() - timedelta(days=30)
+        if time_max is None:
+            time_max = datetime.utcnow()
+        
+        try:
+            events_result = service.events().list(
+                calendarId=calendar_id,
+                timeMin=time_min.isoformat() + 'Z',
+                timeMax=time_max.isoformat() + 'Z',
+                q=query,
+                maxResults=max_results,
+                singleEvents=True,
+                orderBy='startTime'
+            ).execute()
+            
+            events = events_result.get('items', [])
+            
+            # Format events (similar to list_events)
+            formatted_events = []
+            for event in events:
+                formatted = {
+                    'id': event['id'],
+                    'summary': event.get('summary', 'No title'),
+                    'description': event.get('description'),
+                    'location': event.get('location'),
+                    'creator': event.get('creator', {}),
+                    'status': event.get('status'),
+                    'html_link': event.get('htmlLink'),
+                }
+                
+                # Parse start/end times
+                start = event.get('start', {})
+                end = event.get('end', {})
+                
+                if 'dateTime' in start:
+                    formatted['start'] = start['dateTime']
+                    formatted['start_date_only'] = False
+                else:
+                    formatted['start'] = start.get('date')
+                    formatted['start_date_only'] = True
+                    
+                if 'dateTime' in end:
+                    formatted['end'] = end['dateTime']
+                    formatted['end_date_only'] = False
+                else:
+                    formatted['end'] = end.get('date')
+                    formatted['end_date_only'] = True
+                
+                formatted_events.append(formatted)
+            
+            return formatted_events
+            
+        except HttpError as e:
+            logger.error(f"Failed to search events for user {user_id}: {str(e)}")
+            raise HTTPException(
+                status_code=400,
+                detail=f"Failed to search calendar events: {str(e)}"
+            )
+    
+    def quick_add_event(self, user_id: int, text: str,
+                       calendar_id: str = 'primary') -> Dict[str, Any]:
+        """
+        Quick add an event using natural language text.
+        
+        Example: "Meeting with John tomorrow at 3pm for 1 hour"
+        
+        Args:
+            user_id: User ID
+            text: Natural language event description
+            calendar_id: Calendar ID (defaults to primary)
+            
+        Returns:
+            Created event details
+            
+        Raises:
+            HTTPException: If user not authenticated or creation fails
+        """
+        service = self.get_service(user_id)
+        
+        try:
+            event = service.events().quickAdd(
+                calendarId=calendar_id,
+                text=text
+            ).execute()
+            
+            logger.info(f"Quick added event for user {user_id}: {text[:50]}...")
+            return event
+            
+        except HttpError as e:
+            logger.error(f"Failed to quick add event for user {user_id}: {str(e)}")
+            raise HTTPException(
+                status_code=400,
+                detail=f"Failed to quick add calendar event: {str(e)}"
+            )
+    
+    def get_upcoming_events(self, user_id: int,
+                           days_ahead: int = 7,
+                           max_results: int = 20,
+                           calendar_id: str = 'primary') -> List[Dict[str, Any]]:
+        """
+        Get upcoming events for the specified number of days.
+        
+        Args:
+            user_id: User ID
+            days_ahead: Number of days to look ahead
+            max_results: Maximum number of results
+            calendar_id: Calendar ID (defaults to primary)
+            
+        Returns:
+            List of upcoming events
+        """
+        time_min = datetime.utcnow()
+        time_max = time_min + timedelta(days=days_ahead)
+        
+        return self.list_events(
+            user_id=user_id,
+            time_min=time_min,
+            time_max=time_max,
+            max_results=max_results,
+            calendar_id=calendar_id
+        )
+    
+    def get_todays_events(self, user_id: int,
+                         calendar_id: str = 'primary') -> List[Dict[str, Any]]:
+        """
+        Get today's events.
+        
+        Args:
+            user_id: User ID
+            calendar_id: Calendar ID (defaults to primary)
+            
+        Returns:
+            List of today's events
+        """
+        today = datetime.utcnow().date()
+        time_min = datetime(today.year, today.month, today.day, 0, 0, 0)
+        time_max = datetime(today.year, today.month, today.day, 23, 59, 59)
+        
+        return self.list_events(
+            user_id=user_id,
+            time_min=time_min,
+            time_max=time_max,
+            calendar_id=calendar_id
+        )
+    
+    def get_free_busy(self, user_id: int,
+                     time_min: datetime,
+                     time_max: datetime,
+                     calendar_ids: Optional[List[str]] = None) -> Dict[str, Any]:
+        """
+        Get free/busy information for calendars.
+        
+        Args:
+            user_id: User ID
+            time_min: Start time
+            time_max: End time
+            calendar_ids: List of calendar IDs (defaults to all)
+            
+        Returns:
+            Free/busy information
+            
+        Raises:
+            HTTPException: If user not authenticated or query fails
+        """
+        service = self.get_service(user_id)
+        
+        # Default to primary calendar if none specified
+        if not calendar_ids:
+            calendar_ids = ['primary']
+        
+        try:
+            body = {
+                'timeMin': time_min.isoformat() + 'Z',
+                'timeMax': time_max.isoformat() + 'Z',
+                'items': [{'id': cal_id} for cal_id in calendar_ids]
+            }
+            
+            free_busy = service.freebusy().query(body=body).execute()
+            
+            return free_busy.get('calendars', {})
+            
+        except HttpError as e:
+            logger.error(f"Failed to get free/busy info for user {user_id}: {str(e)}")
+            raise HTTPException(
+                status_code=400,
+                detail=f"Failed to get free/busy information: {str(e)}"
+            )
 
 
 # Global client instance
