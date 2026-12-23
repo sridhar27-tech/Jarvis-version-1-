@@ -6,6 +6,7 @@ Starts the FastAPI server and initializes all core components.
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from api.openapi import OPENAPI_TAGS, API_DESCRIPTION
 from api.routes import router
 from api.auth_routes import router as auth_router
 from api.user_routes import router as user_router
@@ -38,8 +39,11 @@ init_db()
 # Create FastAPI application
 app = FastAPI(
     title="JARVIS AI Assistant",
-    description="A powerful AI assistant with voice interaction and extensible skills",
-    version="2.0.0"
+    description=API_DESCRIPTION,
+    version="2.0.0",
+    openapi_tags=OPENAPI_TAGS,
+    docs_url="/docs",
+    redoc_url="/redoc",
 )
 
 # Configure CORS
