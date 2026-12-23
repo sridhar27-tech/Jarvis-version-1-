@@ -1,0 +1,139 @@
+/**
+ * JARVIS Desktop - Theme Definitions (Dark, Cyberpunk, Minimal Light)
+ */
+
+:root,
+[data-theme="dark"] {
+  --bg-primary: #000000;
+  --bg-secondary: #0a0f14;
+  --bg-panel: rgba(10, 20, 30, 0.94);
+  --bg-card: rgba(0, 229, 255, 0.06);
+  --text-primary: #00e5ff;
+  --text-secondary: #a8dadc;
+  --text-muted: rgba(0, 229, 255, 0.6);
+  --accent-primary: #00e5ff;
+  --accent-secondary: #0091ea;
+  --border-color: rgba(0, 229, 255, 0.3);
+  --shadow-glow: 0 4px 20px rgba(0, 229, 255, 0.2);
+}
+
+[data-theme="cyberpunk"] {
+  --bg-primary: #0d0221;
+  --bg-secondary: #190535;
+  --bg-panel: rgba(25, 5, 53, 0.95);
+  --bg-card: rgba(255, 0, 128, 0.08);
+  --text-primary: #ff2a85;
+  --text-secondary: #00f5d4;
+  --text-muted: rgba(247, 37, 133, 0.7);
+  --accent-primary: #ff2a85;
+  --accent-secondary: #00f5d4;
+  --border-color: rgba(255, 42, 133, 0.45);
+  --shadow-glow: 0 4px 24px rgba(255, 42, 133, 0.35);
+}
+
+[data-theme="light"] {
+  --bg-primary: #f5f7fa;
+  --bg-secondary: #ffffff;
+  --bg-panel: rgba(255, 255, 255, 0.98);
+  --bg-card: #eef2f7;
+  --text-primary: #1a202c;
+  --text-secondary: #4a5568;
+  --text-muted: #718096;
+  --accent-primary: #2563eb;
+  --accent-secondary: #1d4ed8;
+  --border-color: #cbd5e1;
+  --shadow-glow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme] body,
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.app {
+  background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%) !important;
+}
+
+.app-header {
+  border-bottom: 2px solid var(--border-color) !important;
+  box-shadow: var(--shadow-glow) !important;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-btn {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.header-btn:hover {
+  border-color: var(--accent-primary);
+  box-shadow: var(--shadow-glow);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-glow);
+  border-radius: 12px;
+  padding: 24px;
+  width: 92%;
+  max-width: 480px;
+  color: var(--text-primary);
+}
+
+.modal-panel h2 {
+  margin-bottom: 16px;
+  font-size: 18px;
+  color: var(--accent-primary);
+}
+
+.form-group {
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.form-group input,
+.form-group select {
+  padding: 9px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
