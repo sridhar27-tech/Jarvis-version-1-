@@ -17,6 +17,9 @@ from .mqtt_client import MQTTClient, get_mqtt_client
 from .google_calendar import GoogleCalendarClient, get_calendar_client
 from .gmail_client import GmailClient, get_gmail_client
 from .spotify_client import SpotifyClient, get_spotify_client
+from .weather_client import WeatherClient, get_weather_client
+from .rss_client import RSSClient, get_rss_client
+from .browser_automation import BrowserAutomation, WebScraper, get_browser, close_browser
 
 __version__ = "2.0.0"
 
@@ -31,4 +34,12 @@ __all__ = [
     'get_gmail_client',
     'SpotifyClient',
     'get_spotify_client',
+    'WeatherClient',
+    'get_weather_client',
+    'RSSClient',
+    'get_rss_client',
+    'BrowserAutomation',
+    'WebScraper',
+    'get_browser',
+    'close_browser',
 ]
