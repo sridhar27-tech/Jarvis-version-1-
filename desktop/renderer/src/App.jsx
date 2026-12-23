@@ -7,6 +7,12 @@ import axios from 'axios';
 import ChatWindow from './components/ChatWindow';
 import VoiceButton from './components/VoiceButton';
 import StatusBar from './components/StatusBar';
+import ThemeSelector from './components/ThemeSelector';
+import VoiceVisualizer from './components/VoiceVisualizer';
+import AuthModal from './components/AuthModal';
+import UserProfile from './components/UserProfile';
+import SettingsPanel from './components/SettingsPanel';
+import { useWebSocket } from './hooks/useWebSocket';
 
 const App = () => {
   const [messages, setMessages] = useState([]);
@@ -15,6 +21,21 @@ const App = () => {
   const [backendUrl, setBackendUrl] = useState('http://127.0.0.1:8000');
   const [isConnected, setIsConnected] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem('jarvis_theme') || 'dark');
+  const [currentModel, setCurrentModel] = useState(() => localStorage.getItem('jarvis_model') || 'llama3');
+  const [showSettings, setShowSettings] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
+  const [user, setUser] = useState(() => {
+    const username = localStorage.getItem('jarvis_user');
+    return username ? { username } : null;
+  });
+
+  const { wsConnected } = useWebSocket(backendUrl);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('jarvis_theme', theme);
+  }, [theme]);
 
   // Initialize backend connection
   useEffect(() => {
@@ -172,6 +193,20 @@ const App = () => {
             <span className="title-subtitle">AI Assistant</span>
           </h1>
           <div className="header-actions">
+            <VoiceVisualizer isActive={isListening || isLoading} />
+            <ThemeSelector theme={theme} onChange={setTheme} />
+            <button className="header-btn" onClick={() => setShowSettings(true)} title="Settings">
+              ⚙️ Settings
+            </button>
+            <UserProfile
+              user={user}
+              onLoginClick={() => setShowAuth(true)}
+              onLogout={() => {
+                localStorage.removeItem('jarvis_token');
+                localStorage.removeItem('jarvis_user');
+                setUser(null);
+              }}
+            />
             <button className="btn-action" onClick={loadHistory} title="Load History">
               📜
             </button>
@@ -214,9 +249,28 @@ const App = () => {
       </main>
 
       <StatusBar 
-        isConnected={isConnected}
+        isConnected={isConnected || wsConnected}
         backendUrl={backendUrl}
       />
+
+      {showAuth && (
+        <AuthModal
+          backendUrl={backendUrl}
+          onClose={() => setShowAuth(false)}
+          onAuthSuccess={(u) => setUser(u)}
+        />
+      )}
+
+      {showSettings && (
+        <SettingsPanel
+          backendUrl={backendUrl}
+          theme={theme}
+          onThemeChange={setTheme}
+          currentModel={currentModel}
+          onModelChange={setCurrentModel}
+          onClose={() => setShowSettings(false)}
+        />
+      )}
     </div>
   );
 };
