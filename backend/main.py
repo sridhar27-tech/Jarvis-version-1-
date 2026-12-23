@@ -20,6 +20,7 @@ from api.voice_cloning_routes import router as voice_cloning_router
 from api.language_routes import router as language_router
 from api.google_calendar_routes import router as google_calendar_router
 from api.gmail_routes import router as gmail_router
+from api.spotify_routes import router as spotify_router
 from api.middleware import (
     RequestLoggingMiddleware,
     RateLimitMiddleware,
@@ -69,6 +70,7 @@ app.include_router(voice_cloning_router)
 app.include_router(language_router)
 app.include_router(google_calendar_router)
 app.include_router(gmail_router)
+app.include_router(spotify_router)
 
 @app.get("/")
 async def root():
