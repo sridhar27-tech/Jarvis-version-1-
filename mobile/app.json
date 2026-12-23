@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "JARVIS AI Assistant",
+    "slug": "jarvis-mobile",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#000000"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.jarvis.assistant"
+    },
+    "android": {
+      "package": "com.jarvis.assistant",
+      "permissions": [
+        "RECORD_AUDIO",
+        "RECEIVE_BOOT_COMPLETED"
+      ]
+    },
+    "plugins": [
+      "expo-notifications"
+    ]
+  }
+}
