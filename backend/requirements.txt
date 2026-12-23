@@ -65,3 +65,6 @@ feedparser==6.0.11
 # Utilities
 python-multipart==0.0.6
 requests==2.31.0
+feedparser==6.0.10
+beautifulsoup4==4.12.2
+selenium==4.16.0

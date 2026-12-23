@@ -2,217 +2,213 @@
 RSS Feed Aggregator for JARVIS v2.0
 
 Provides RSS feed parsing and aggregation:
-- Fetch and parse RSS/Atom feeds
-- Multi-feed aggregation
-- Feed caching
-- Article extraction
-- Publication date parsing
+- RSS/Atom feed parsing
+- Multiple feed management
+- Article extraction and summarization
+- Feed caching for performance
+- Integration with JARVIS user system
 """
 
 import logging
 from typing import Optional, Dict, Any, List
 from datetime import datetime
-import xml.etree.ElementTree as ET
-import requests
+import hashlib
+
+try:
+    import feedparser
+    FEEDPARSER_AVAILABLE = True
+except ImportError:
+    FEEDPARSER_AVAILABLE = False
+    logging.warning("feedparser not installed. Install with: pip install feedparser")
+
 from fastapi import HTTPException
 
 logger = logging.getLogger(__name__)
 
 
 class RSSClient:
-    """
-    RSS feed aggregator for JARVIS.
-    
-    Handles RSS/Atom feed parsing and article aggregation.
-    """
+    """RSS Feed aggregator client for JARVIS."""
     
     def __init__(self):
         """Initialize RSS client."""
-        self._feed_cache: Dict[str, Dict[str, Any]] = {}
+        if not FEEDPARSER_AVAILABLE:
+            logger.warning("feedparser not available. RSS functionality disabled.")
+        
+        # Feed cache (url -> parsed_data)
+        self._feed_cache: Dict[str, Dict] = {}
+        
         logger.info("RSS client initialized")
     
-    def fetch_feed(self, feed_url: str, max_items: int = 20) -> Dict[str, Any]:
+    def is_available(self) -> bool:
+        """Check if RSS client is available."""
+        return FEEDPARSER_AVAILABLE
+    
+    def parse_feed(self, url: str, force_refresh: bool = False) -> Dict[str, Any]:
         """
-        Fetch and parse RSS/Atom feed.
+        Parse an RSS/Atom feed from URL.
         
         Args:
-            feed_url: URL of the RSS/Atom feed
-            max_items: Maximum number of items to return
+            url: Feed URL
+            force_refresh: Force refresh bypassing cache
             
         Returns:
             Parsed feed data
             
         Raises:
-            HTTPException: If feed fetch or parse fails
+            HTTPException: If parsing fails
         """
+        if not FEEDPARSER_AVAILABLE:
+            raise HTTPException(
+                status_code=503,
+                detail="RSS functionality not available. Install feedparser."
+            )
+        
+        # Check cache
+        if not force_refresh and url in self._feed_cache:
+            cached = self._feed_cache[url]
+            # Return cache if less than 15 minutes old
+            if (datetime.utcnow() - cached['cached_at']).seconds < 900:
+                logger.info(f"Returning cached feed for {url}")
+                return cached['data']
+        
         try:
-            # Fetch feed
-            response = requests.get(feed_url, timeout=15)
-            response.raise_for_status()
+            # Parse feed
+            feed = feedparser.parse(url)
             
-            # Parse XML
-            root = ET.fromstring(response.content)
+            # Check for errors
+            if feed.bozo and not feed.entries:
+                raise Exception(f"Failed to parse feed: {feed.bozo_exception}")
             
-            # Determine feed type (RSS or Atom)
-            if root.tag == '{http://www.w3.org/2005/Atom}feed':
-                return self._parse_atom_feed(root, feed_url, max_items)
-            elif root.tag == 'rss' or root.find('channel') is not None:
-                return self._parse_rss_feed(root, feed_url, max_items)
-            else:
-                raise ValueError("Unknown feed format")
-                
-        except requests.RequestException as e:
-            logger.error(f"Failed to fetch RSS feed: {str(e)}")
-            raise HTTPException(
-                status_code=500,
-                detail=f"Failed to fetch RSS feed: {str(e)}"
-            )
-        except ET.ParseError as e:
-            logger.error(f"Failed to parse RSS feed: {str(e)}")
-            raise HTTPException(
-                status_code=500,
-                detail=f"Failed to parse RSS feed: {str(e)}"
-            )
+            # Format feed data
+            formatted_data = self._format_feed(feed, url)
+            
+            # Cache the result
+            self._feed_cache[url] = {
+                'data': formatted_data,
+                'cached_at': datetime.utcnow()
+            }
+            
+            logger.info(f"Parsed feed: {url} ({len(formatted_data['entries'])} entries)")
+            return formatted_data
+            
         except Exception as e:
-            logger.error(f"RSS feed error: {str(e)}")
+            logger.error(f"Failed to parse RSS feed {url}: {str(e)}")
             raise HTTPException(
-                status_code=500,
-                detail=f"RSS feed error: {str(e)}"
+                status_code=400,
+                detail=f"Failed to parse feed: {str(e)}"
             )
     
-    def _parse_rss_feed(self, root: ET.Element, feed_url: str, max_items: int) -> Dict[str, Any]:
-        """Parse RSS 2.0 feed."""
-        channel = root.find('channel')
-        if channel is None:
-            raise ValueError("Invalid RSS feed: no channel element")
-        
-        # Extract feed metadata
-        feed_data = {
-            'url': feed_url,
-            'title': self._get_text(channel, 'title') or 'Unknown',
-            'description': self._get_text(channel, 'description') or '',
-            'link': self._get_text(channel, 'link') or '',
-            'language': self._get_text(channel, 'language') or 'en',
-            'last_updated': datetime.utcnow().isoformat(),
-            'type': 'rss',
-            'items': []
+    def _format_feed(self, feed, url: str) -> Dict[str, Any]:
+        """Format parsed feed data."""
+        return {
+            'url': url,
+            'title': feed.feed.get('title', 'Untitled Feed'),
+            'description': feed.feed.get('description', ''),
+            'link': feed.feed.get('link', ''),
+            'updated': feed.feed.get('updated', ''),
+            'language': feed.feed.get('language', ''),
+            'entry_count': len(feed.entries),
+            'entries': [
+                self._format_entry(entry)
+                for entry in feed.entries
+            ]
         }
-        
-        # Extract items
-        items = channel.findall('item')
-        for item in items[:max_items]:
-            article = {
-                'title': self._get_text(item, 'title') or 'No title',
-                'link': self._get_text(item, 'link') or '',
-                'description': self._get_text(item, 'description') or '',
-                'author': self._get_text(item, 'author') or self._get_text(item, '{http://purl.org/dc/elements/1.1/}creator') or '',
-                'published': self._get_text(item, 'pubDate') or '',
-                'categories': [cat.text for cat in item.findall('category') if cat.text],
-                'guid': self._get_text(item, 'guid') or ''
-            }
-            
-            feed_data['items'].append(article)
-        
-        return feed_data
     
-    def _parse_atom_feed(self, root: ET.Element, feed_url: str, max_items: int) -> Dict[str, Any]:
-        """Parse Atom feed."""
-        ns = {'atom': 'http://www.w3.org/2005/Atom'}
+    def _format_entry(self, entry) -> Dict[str, Any]:
+        """Format a feed entry."""
+        # Extract publication date
+        pub_date = None
+        for date_field in ['published', 'updated', 'created']:
+            if hasattr(entry, date_field):
+                pub_date = getattr(entry, date_field)
+                break
         
-        # Extract feed metadata
-        feed_data = {
-            'url': feed_url,
-            'title': self._get_text(root, 'atom:title', ns) or 'Unknown',
-            'description': self._get_text(root, 'atom:subtitle', ns) or '',
-            'link': '',
-            'language': 'en',
-            'last_updated': datetime.utcnow().isoformat(),
-            'type': 'atom',
-            'items': []
+        # Extract content
+        content = ''
+        if hasattr(entry, 'content'):
+            content = entry.content[0].value if entry.content else ''
+        elif hasattr(entry, 'summary'):
+            content = entry.summary
+        elif hasattr(entry, 'description'):
+            content = entry.description
+        
+        # Generate entry ID
+        entry_id = entry.get('id', entry.get('link', hashlib.md5(content.encode()).hexdigest()))
+        
+        return {
+            'id': entry_id,
+            'title': entry.get('title', 'Untitled'),
+            'link': entry.get('link', ''),
+            'author': entry.get('author', ''),
+            'published': pub_date,
+            'summary': entry.get('summary', '')[:500],  # Limit summary length
+            'content': content[:2000],  # Limit content length
+            'tags': [tag.term for tag in entry.get('tags', [])],
         }
-        
-        # Get feed link
-        link_elem = root.find('atom:link[@rel="alternate"]', ns)
-        if link_elem is not None:
-            feed_data['link'] = link_elem.get('href', '')
-        
-        # Extract entries
-        entries = root.findall('atom:entry', ns)
-        for entry in entries[:max_items]:
-            # Get entry link
-            link_elem = entry.find('atom:link[@rel="alternate"]', ns)
-            link = link_elem.get('href', '') if link_elem is not None else ''
-            
-            # Get author
-            author_elem = entry.find('atom:author/atom:name', ns)
-            author = author_elem.text if author_elem is not None and author_elem.text else ''
-            
-            # Get published/updated date
-            published = self._get_text(entry, 'atom:published', ns) or self._get_text(entry, 'atom:updated', ns) or ''
-            
-            # Get summary or content
-            summary = self._get_text(entry, 'atom:summary', ns) or self._get_text(entry, 'atom:content', ns) or ''
-            
-            article = {
-                'title': self._get_text(entry, 'atom:title', ns) or 'No title',
-                'link': link,
-                'description': summary,
-                'author': author,
-                'published': published,
-                'categories': [cat.get('term', '') for cat in entry.findall('atom:category', ns)],
-                'guid': self._get_text(entry, 'atom:id', ns) or ''
-            }
-            
-            feed_data['items'].append(article)
-        
-        return feed_data
     
-    def _get_text(self, element: ET.Element, tag: str, namespaces: Optional[Dict] = None) -> Optional[str]:
-        """Safely get text from XML element."""
-        try:
-            if namespaces:
-                elem = element.find(tag, namespaces)
-            else:
-                elem = element.find(tag)
-            
-            if elem is not None and elem.text:
-                return elem.text.strip()
-            return None
-        except:
-            return None
-    
-    def aggregate_feeds(self, feed_urls: List[str], max_items_per_feed: int = 10) -> List[Dict[str, Any]]:
+    def get_latest_entries(self, url: str, count: int = 10) -> List[Dict[str, Any]]:
         """
-        Aggregate multiple RSS feeds.
+        Get latest entries from a feed.
         
         Args:
-            feed_urls: List of feed URLs
-            max_items_per_feed: Maximum items per feed
+            url: Feed URL
+            count: Number of entries to return
             
         Returns:
-            List of all articles from all feeds
+            List of latest entries
         """
-        all_articles = []
+        feed_data = self.parse_feed(url)
+        return feed_data['entries'][:count]
+    
+    def aggregate_feeds(self, urls: List[str], count_per_feed: int = 5) -> Dict[str, Any]:
+        """
+        Aggregate entries from multiple feeds.
         
-        for feed_url in feed_urls:
+        Args:
+            urls: List of feed URLs
+            count_per_feed: Number of entries per feed
+            
+        Returns:
+            Aggregated feed data
+        """
+        aggregated_entries = []
+        feed_info = []
+        
+        for url in urls:
             try:
-                feed_data = self.fetch_feed(feed_url, max_items_per_feed)
+                feed_data = self.parse_feed(url)
                 
-                # Add feed info to each article
-                for article in feed_data['items']:
-                    article['feed_title'] = feed_data['title']
-                    article['feed_url'] = feed_url
-                    all_articles.append(article)
+                feed_info.append({
+                    'url': url,
+                    'title': feed_data['title'],
+                    'entry_count': len(feed_data['entries'][:count_per_feed])
+                })
+                
+                # Add entries with feed source
+                for entry in feed_data['entries'][:count_per_feed]:
+                    entry_with_source = entry.copy()
+                    entry_with_source['feed_title'] = feed_data['title']
+                    entry_with_source['feed_url'] = url
+                    aggregated_entries.append(entry_with_source)
                     
             except Exception as e:
-                logger.error(f"Failed to fetch feed {feed_url}: {str(e)}")
-                continue
+                logger.error(f"Failed to aggregate feed {url}: {str(e)}")
+                feed_info.append({
+                    'url': url,
+                    'error': str(e)
+                })
         
         # Sort by published date (newest first)
-        # Note: This is simplified - proper date parsing would be needed for production
-        all_articles.sort(key=lambda x: x.get('published', ''), reverse=True)
+        aggregated_entries.sort(
+            key=lambda x: x.get('published', ''),
+            reverse=True
+        )
         
-        return all_articles
+        return {
+            'total_entries': len(aggregated_entries),
+            'feeds': feed_info,
+            'entries': aggregated_entries
+        }
 
 
 # Global client instance
