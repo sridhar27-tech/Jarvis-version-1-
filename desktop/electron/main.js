@@ -3,12 +3,13 @@
  * Manages the main application window and backend server process.
  */
 
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage } = require('electron');
 const path = require('path');
 const { spawn } = require('child_process');
 
 let mainWindow;
 let backendProcess;
+let tray = null;
 
 // Backend server configuration
 const BACKEND_PORT = 8000;
@@ -98,6 +99,9 @@ app.whenReady().then(async () => {
   
   // Create main window
   createWindow();
+
+  // Initialize system tray
+  createTray();
   
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
@@ -146,5 +150,35 @@ ipcMain.handle('check-backend', async () => {
     return false;
   }
 });
+
+function createTray() {
+  const iconPath = path.join(__dirname, '..', 'assets', 'icon.png');
+  const icon = nativeImage.createFromPath(iconPath);
+  tray = new Tray(icon.isEmpty() ? nativeImage.createEmpty() : icon);
+  tray.setToolTip('JARVIS AI Assistant');
+
+  const contextMenu = Menu.buildFromTemplate([
+    {
+      label: 'Show / Hide JARVIS',
+      click: () => {
+        if (!mainWindow) return;
+        if (mainWindow.isVisible()) mainWindow.hide();
+        else mainWindow.show();
+      },
+    },
+    { type: 'separator' },
+    {
+      label: 'Quit JARVIS',
+      click: () => {
+        app.quit();
+      },
+    },
+  ]);
+
+  tray.setContextMenu(contextMenu);
+  tray.on('double-click', () => {
+    if (mainWindow) mainWindow.show();
+  });
+}
 
 console.log('JARVIS Electron main process loaded');
