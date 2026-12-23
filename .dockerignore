@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.git/
+.gitignore
+.env
+venv/
+desktop/node_modules/
+desktop/dist/
+desktop/dist-electron/
+mobile/node_modules/
+data/
+*.db
+*.log
