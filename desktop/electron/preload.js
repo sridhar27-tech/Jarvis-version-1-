@@ -16,6 +16,12 @@ contextBridge.exposeInMainWorld('electron', {
    * Check if backend is running
    */
   checkBackend: () => ipcRenderer.invoke('check-backend'),
+
+  /**
+   * Display a native desktop notification
+   */
+  showNotification: (title, body) =>
+    ipcRenderer.invoke('show-notification', { title, body }),
   
   /**
    * Platform information

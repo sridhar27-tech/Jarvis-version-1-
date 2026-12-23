@@ -3,7 +3,7 @@
  * Manages the main application window and backend server process.
  */
 
-const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, Notification } = require('electron');
 const path = require('path');
 const { spawn } = require('child_process');
 
@@ -149,6 +149,15 @@ ipcMain.handle('check-backend', async () => {
   } catch (error) {
     return false;
   }
+});
+
+// Show desktop notification
+ipcMain.handle('show-notification', (_event, { title, body }) => {
+  if (Notification.isSupported()) {
+    new Notification({ title: title || 'JARVIS', body: body || '' }).show();
+    return true;
+  }
+  return false;
 });
 
 function createTray() {
