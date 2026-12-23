@@ -15,6 +15,7 @@ Third-party service integrations:
 from .home_assistant import HomeAssistantClient, get_home_assistant_client
 from .mqtt_client import MQTTClient, get_mqtt_client
 from .google_calendar import GoogleCalendarClient, get_calendar_client
+from .gmail_client import GmailClient, get_gmail_client
 
 __version__ = "2.0.0"
 
@@ -25,4 +26,6 @@ __all__ = [
     'get_mqtt_client',
     'GoogleCalendarClient',
     'get_calendar_client',
+    'GmailClient',
+    'get_gmail_client',
 ]
