@@ -26,6 +26,7 @@ from api.weather_routes import router as weather_router
 from api.audio_routes import router as audio_router
 from api.rss_routes import router as rss_router
 from api.browser_routes import router as browser_router
+from api.cache_routes import router as cache_router
 from api.middleware import (
     RequestLoggingMiddleware,
     RateLimitMiddleware,
@@ -83,6 +84,7 @@ app.include_router(weather_router)
 app.include_router(audio_router)
 app.include_router(rss_router)
 app.include_router(browser_router)
+app.include_router(cache_router)
 
 @app.get("/")
 async def root():
