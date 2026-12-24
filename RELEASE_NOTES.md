@@ -1,3 +1,15 @@
+# JARVIS AI Assistant v2.0.0 - Release Notes
+
+## What's New in v2.0.0
+- **Multi-Model AI & RAG**: Switch between Ollama, OpenAI, and Anthropic models with ChromaDB document retrieval.
+- **Enterprise Auth & Storage**: SQLAlchemy + Alembic database persistence and JWT authentication.
+- **Advanced Voice & Audio**: Wake word detection, Vosk offline STT, Coqui TTS voice cloning, 12+ languages, and audio denoising.
+- **Smart Integrations**: Home Assistant, MQTT, Google Calendar, Gmail, Spotify, OpenWeatherMap, RSS, and Selenium.
+- **Desktop & Mobile**: Electron UI with themes, visualizer, tray, and notifications, plus a React Native Expo mobile app (`mobile/`).
+- **Production Infrastructure**: WebSocket streaming, Redis/memory caching, Docker Compose + Nginx, GitHub Actions CI/CD, and cloud deployment guides.
+
+---
+
 # JARVIS AI Assistant v1.0.0 - Release Notes
 
 🎉 **Official Release - November 2024**
