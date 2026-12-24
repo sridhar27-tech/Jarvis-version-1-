@@ -29,7 +29,7 @@ def print_jarvis_header():
     header = """
     ╔═══════════════════════════════════════════════╗
     ║                                               ║
-    ║          J.A.R.V.I.S  CLI v1.0.0            ║
+    ║          J.A.R.V.I.S  CLI v2.0.0            ║
     ║     Just A Rather Very Intelligent System     ║
     ║                                               ║
     ╚═══════════════════════════════════════════════╝
@@ -249,6 +249,56 @@ def status():
         print_colored(f"Error: {str(e)}", "yellow")
         print_colored("\nTo start the backend:", "cyan")
         print_colored("  cd backend && python main.py", "yellow")
+
+@cli.command()
+def models():
+    """List available AI models from the backend registry"""
+    if not check_backend():
+        print_colored("Error: Backend server is not running!", "red")
+        return
+    try:
+        response = requests.get(f"{BACKEND_URL}/api/models", timeout=10)
+        if response.status_code == 200:
+            print_colored(json.dumps(response.json(), indent=2), "cyan")
+        else:
+            print_colored(f"Error: {response.status_code}", "red")
+    except Exception as e:
+        print_colored(f"Error: {str(e)}", "red")
+
+@cli.command(name="rag-ask")
+@click.argument("question")
+def rag_ask(question: str):
+    """Query JARVIS with RAG knowledge-base context injection"""
+    if not check_backend():
+        print_colored("Error: Backend server is not running!", "red")
+        return
+    try:
+        response = requests.post(
+            f"{BACKEND_URL}/chat/rag",
+            json={"message": question, "conversation_id": "cli-rag"},
+            timeout=30,
+        )
+        if response.status_code == 200:
+            print_colored(f"JARVIS: {response.json().get('response')}", "cyan")
+        else:
+            print_colored(f"Error: {response.status_code}", "red")
+    except Exception as e:
+        print_colored(f"Error: {str(e)}", "red")
+
+@cli.command(name="cache-stats")
+def cache_stats():
+    """Display JARVIS cache backend and hit-rate statistics"""
+    if not check_backend():
+        print_colored("Error: Backend server is not running!", "red")
+        return
+    try:
+        response = requests.get(f"{BACKEND_URL}/api/cache/stats", timeout=10)
+        if response.status_code == 200:
+            print_colored(json.dumps(response.json(), indent=2), "green")
+        else:
+            print_colored(f"Error: {response.status_code}", "red")
+    except Exception as e:
+        print_colored(f"Error: {str(e)}", "red")
 
 if __name__ == '__main__':
     cli()
