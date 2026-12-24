@@ -413,22 +413,28 @@ class MySkill(BaseSkill):
 ## 🐳 Docker Deployment
 
 ```bash
-# Build and run with Docker Compose
-docker-compose up -d
+# Build and run with Docker Compose (backend + Redis + Nginx)
+docker compose up -d --build
 
-# Or build manually
+# Or build backend manually
 docker build -t jarvis-backend ./backend
 docker run -p 8000:8000 jarvis-backend
 ```
 
+## ☁️ Cloud Deployment Guides
+
+- [AWS EC2 & ECS Guide](docs/DEPLOYMENT_AWS.md)
+- [Azure Container Apps Guide](docs/DEPLOYMENT_AZURE.md)
+- [Railway Deployment Guide](docs/DEPLOYMENT_RAILWAY.md)
+
 ## 📱 Mobile App
 
-React Native app available in the `mobile/` directory:
+React Native / Expo app available in the `mobile/` directory (see [mobile/README.md](mobile/README.md)):
 
 ```bash
 cd mobile
 npm install
-npm run android  # or npm run ios
+npx expo start
 ```
 
 ## 🤝 Contributing
