@@ -6,6 +6,8 @@ import AuthScreen from '../screens/AuthScreen';
 import ChatScreen from '../screens/ChatScreen';
 import VoiceScreen from '../screens/VoiceScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import PromptTemplatesScreen from '../screens/PromptTemplatesScreen';
+import ConversationHistoryScreen from '../screens/ConversationHistoryScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -23,6 +25,8 @@ function MainTabs({ onLogout }) {
     >
       <Tab.Screen name="Chat" component={ChatScreen} />
       <Tab.Screen name="Voice" component={VoiceScreen} />
+      <Tab.Screen name="Prompts" component={PromptTemplatesScreen} />
+      <Tab.Screen name="History" component={ConversationHistoryScreen} />
       <Tab.Screen name="Settings">
         {(props) => <SettingsScreen {...props} onLogout={onLogout} />}
       </Tab.Screen>
