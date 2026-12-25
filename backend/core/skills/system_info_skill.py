@@ -14,11 +14,8 @@ class SystemInfoSkill(BaseSkill):
     """Skill for reporting host system telemetry."""
 
     def __init__(self):
-        super().__init__(
-            name="system_info",
-            description="Report OS, Python version, CPU cores, and disk usage",
-            triggers=["system info", "disk space", "cpu cores", "os version", "host status"],
-        )
+        super().__init__()
+        self.triggers = ["system info", "disk space", "cpu cores", "os version", "host status"]
 
     def can_handle(self, query: str) -> bool:
         lower = query.lower()

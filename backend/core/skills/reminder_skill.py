@@ -13,11 +13,8 @@ class ReminderSkill(BaseSkill):
     """Skill for scheduling quick reminders."""
 
     def __init__(self):
-        super().__init__(
-            name="reminder",
-            description="Schedule recurring or interval reminders",
-            triggers=["remind me", "set reminder", "list reminders"],
-        )
+        super().__init__()
+        self.triggers = ["remind me", "set reminder", "list reminders"]
 
     def can_handle(self, query: str) -> bool:
         lower = query.lower()
