@@ -29,7 +29,7 @@ def print_jarvis_header():
     header = """
     ╔═══════════════════════════════════════════════╗
     ║                                               ║
-    ║          J.A.R.V.I.S  CLI v2.0.0            ║
+    ║          J.A.R.V.I.S  CLI v2.1.0            ║
     ║     Just A Rather Very Intelligent System     ║
     ║                                               ║
     ╚═══════════════════════════════════════════════╝
@@ -299,6 +299,43 @@ def cache_stats():
             print_colored(f"Error: {response.status_code}", "red")
     except Exception as e:
         print_colored(f"Error: {str(e)}", "red")
+
+@cli.command()
+def plugins():
+    """List installed JARVIS plugins"""
+    if not check_backend():
+        print_colored("Error: Backend server is not running!", "red")
+        return
+    resp = requests.get(f"{BACKEND_URL}/api/plugins", timeout=10)
+    print_colored(json.dumps(resp.json(), indent=2), "cyan")
+
+@cli.command()
+def metrics():
+    """Display JARVIS observability metrics"""
+    if not check_backend():
+        print_colored("Error: Backend server is not running!", "red")
+        return
+    resp = requests.get(f"{BACKEND_URL}/api/metrics", timeout=10)
+    print_colored(json.dumps(resp.json(), indent=2), "green")
+
+@cli.command()
+def prompts():
+    """List saved prompt templates"""
+    if not check_backend():
+        print_colored("Error: Backend server is not running!", "red")
+        return
+    resp = requests.get(f"{BACKEND_URL}/api/prompts", timeout=10)
+    print_colored(json.dumps(resp.json(), indent=2), "cyan")
+
+@cli.command(name="export-chat")
+@click.option("--format", "fmt", default="markdown", type=click.Choice(["json", "markdown"]))
+def export_chat(fmt: str):
+    """Export conversation history as JSON or Markdown"""
+    if not check_backend():
+        print_colored("Error: Backend server is not running!", "red")
+        return
+    resp = requests.get(f"{BACKEND_URL}/api/export/history", params={"format": fmt}, timeout=10)
+    print(resp.text)
 
 if __name__ == '__main__':
     cli()
