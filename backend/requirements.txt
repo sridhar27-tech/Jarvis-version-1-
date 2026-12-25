@@ -32,7 +32,7 @@ PyAudio==0.2.14
 vosk==0.3.45
 
 # Wake Word Detection (v2.0)
-pvporcupine==3.0.2
+pvporcupine==4.0.3
 
 # Advanced TTS (v2.0)
 TTS==0.22.0
