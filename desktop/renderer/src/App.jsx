@@ -12,6 +12,12 @@ import VoiceVisualizer from './components/VoiceVisualizer';
 import AuthModal from './components/AuthModal';
 import UserProfile from './components/UserProfile';
 import SettingsPanel from './components/SettingsPanel';
+import CommandPalette from './components/CommandPalette';
+import KnowledgeBasePanel from './components/KnowledgeBasePanel';
+import PluginsPanel from './components/PluginsPanel';
+import PromptLibraryModal from './components/PromptLibraryModal';
+import SystemMetricsModal from './components/SystemMetricsModal';
+import ConversationExportButton from './components/ConversationExportButton';
 import { useWebSocket } from './hooks/useWebSocket';
 
 const App = () => {
@@ -25,6 +31,11 @@ const App = () => {
   const [currentModel, setCurrentModel] = useState(() => localStorage.getItem('jarvis_model') || 'llama3');
   const [showSettings, setShowSettings] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
+  const [showPalette, setShowPalette] = useState(false);
+  const [showKnowledgeBase, setShowKnowledgeBase] = useState(false);
+  const [showPlugins, setShowPlugins] = useState(false);
+  const [showPrompts, setShowPrompts] = useState(false);
+  const [showMetrics, setShowMetrics] = useState(false);
   const [user, setUser] = useState(() => {
     const username = localStorage.getItem('jarvis_user');
     return username ? { username } : null;
@@ -36,6 +47,17 @@ const App = () => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('jarvis_theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setShowPalette((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // Initialize backend connection
   useEffect(() => {
@@ -195,6 +217,22 @@ const App = () => {
           <div className="header-actions">
             <VoiceVisualizer isActive={isListening || isLoading} />
             <ThemeSelector theme={theme} onChange={setTheme} />
+            <button className="header-btn" onClick={() => setShowPalette(true)} title="Command Palette (Ctrl+K)">
+              ⌘ Palette
+            </button>
+            <button className="header-btn" onClick={() => setShowPrompts(true)} title="Prompt Library">
+              Prompts
+            </button>
+            <button className="header-btn" onClick={() => setShowKnowledgeBase(true)} title="Knowledge Base">
+              RAG
+            </button>
+            <button className="header-btn" onClick={() => setShowPlugins(true)} title="Plugins">
+              Plugins
+            </button>
+            <button className="header-btn" onClick={() => setShowMetrics(true)} title="System Metrics">
+              Metrics
+            </button>
+            <ConversationExportButton messages={messages} />
             <button className="header-btn" onClick={() => setShowSettings(true)} title="Settings">
               ⚙️ Settings
             </button>
@@ -270,6 +308,39 @@ const App = () => {
           onModelChange={setCurrentModel}
           onClose={() => setShowSettings(false)}
         />
+      )}
+
+      {showPalette && (
+        <CommandPalette
+          onClose={() => setShowPalette(false)}
+          actions={[
+            { id: 'kb', label: 'Open Knowledge Base (RAG)', run: () => setShowKnowledgeBase(true) },
+            { id: 'prompts', label: 'Open Prompt Library', run: () => setShowPrompts(true) },
+            { id: 'plugins', label: 'Manage Plugins', run: () => setShowPlugins(true) },
+            { id: 'metrics', label: 'View System Metrics', run: () => setShowMetrics(true) },
+            { id: 'settings', label: 'Open Settings', run: () => setShowSettings(true) },
+          ]}
+        />
+      )}
+
+      {showKnowledgeBase && (
+        <KnowledgeBasePanel backendUrl={backendUrl} onClose={() => setShowKnowledgeBase(false)} />
+      )}
+
+      {showPlugins && (
+        <PluginsPanel backendUrl={backendUrl} onClose={() => setShowPlugins(false)} />
+      )}
+
+      {showPrompts && (
+        <PromptLibraryModal
+          backendUrl={backendUrl}
+          onSelectPrompt={(tpl) => setInputMessage(tpl)}
+          onClose={() => setShowPrompts(false)}
+        />
+      )}
+
+      {showMetrics && (
+        <SystemMetricsModal backendUrl={backendUrl} onClose={() => setShowMetrics(false)} />
       )}
     </div>
   );
