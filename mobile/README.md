@@ -21,3 +21,9 @@ npx expo start
 npx eas build --platform android --profile preview
 npx eas build --platform ios --profile production
 ```
+
+## v2.1.0 Additions
+- **Offline Message Queue** (`offlineQueue.js`): Automatically queues messages when offline and flushes when WebSocket reconnects.
+- **Prompt Templates Screen**: Browse and insert reusable prompt templates directly into Chat.
+- **Conversation History Screen**: Search and clear conversation history.
+- **ThemeContext**: Dark and Cyberpunk Neon palette support.
