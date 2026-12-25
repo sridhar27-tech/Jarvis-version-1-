@@ -52,7 +52,7 @@ init_db()
 app = FastAPI(
     title="JARVIS AI Assistant",
     description=API_DESCRIPTION,
-    version="2.0.0",
+    version="2.1.0",
     openapi_tags=OPENAPI_TAGS,
     docs_url="/docs",
     redoc_url="/redoc",
@@ -109,7 +109,7 @@ async def root():
     """Root endpoint - API health check"""
     return {
         "name": "JARVIS AI Assistant",
-        "version": "2.0.0",
+        "version": "2.1.0",
         "status": "online",
         "message": "Welcome to JARVIS v2.0. How may I assist you today?"
     }
