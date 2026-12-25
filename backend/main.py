@@ -28,6 +28,11 @@ from api.rss_routes import router as rss_router
 from api.browser_routes import router as browser_router
 from api.cache_routes import router as cache_router
 from api.ws_routes import router as ws_router
+from api.plugin_routes import router as plugin_router
+from api.scheduler_routes import router as scheduler_router
+from api.metrics_routes import router as metrics_router
+from api.audit_routes import router as audit_router
+from api.export_routes import router as export_router
 from api.middleware import (
     RequestLoggingMiddleware,
     RateLimitMiddleware,
@@ -87,6 +92,11 @@ app.include_router(rss_router)
 app.include_router(browser_router)
 app.include_router(cache_router)
 app.include_router(ws_router)
+app.include_router(plugin_router)
+app.include_router(scheduler_router)
+app.include_router(metrics_router)
+app.include_router(audit_router)
+app.include_router(export_router)
 
 @app.get("/")
 async def root():
