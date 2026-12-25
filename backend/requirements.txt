@@ -7,7 +7,7 @@ pydantic==2.5.0
 
 # Database (v2.0)
 sqlalchemy>=2.1.9
-alembic==1.13.0
+alembic==1.20.1
 
 # Authentication (v2.0)
 python-jose[cryptography]==3.3.0
