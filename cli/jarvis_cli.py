@@ -337,5 +337,25 @@ def export_chat(fmt: str):
     resp = requests.get(f"{BACKEND_URL}/api/export/history", params={"format": fmt}, timeout=10)
     print(resp.text)
 
+@cli.command(name="stream-ask")
+@click.argument("question")
+def stream_ask(question: str):
+    """Stream JARVIS response via Server-Sent Events (/chat/stream)"""
+    if not check_backend():
+        print_colored("Error: Backend server is not running!", "red")
+        return
+    with requests.post(
+        f"{BACKEND_URL}/chat/stream",
+        json={"message": question, "conversation_id": "cli-stream"},
+        stream=True,
+        timeout=60,
+    ) as resp:
+        for line in resp.iter_lines(decode_unicode=True):
+            if line and line.startswith("data: "):
+                payload = json.loads(line[6:])
+                if "delta" in payload:
+                    print(payload["delta"], end="", flush=True)
+        print()
+
 if __name__ == '__main__':
     cli()
