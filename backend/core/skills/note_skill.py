@@ -13,11 +13,8 @@ class NoteSkill(BaseSkill):
     """Skill for creating and listing quick persistent notes."""
 
     def __init__(self, notes_file: Optional[str] = None):
-        super().__init__(
-            name="notes",
-            description="Save and list quick markdown notes",
-            triggers=["take a note", "save note", "add note", "list notes", "show notes"],
-        )
+        super().__init__()
+        self.triggers = ["take a note", "save note", "add note", "list notes", "show notes"]
         self.notes_path = Path(notes_file) if notes_file else Path("data/notes.md")
 
     def can_handle(self, query: str) -> bool:
