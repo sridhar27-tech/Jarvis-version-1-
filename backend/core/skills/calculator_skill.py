@@ -47,11 +47,8 @@ class CalculatorSkill(BaseSkill):
     """Skill for safe arithmetic calculations."""
 
     def __init__(self):
-        super().__init__(
-            name="calculator",
-            description="Safely evaluate arithmetic expressions",
-            triggers=["calculate", "compute", "what is", "math", "solve"],
-        )
+        super().__init__()
+        self.triggers = ["calculate", "compute", "what is", "math", "solve"]
 
     def can_handle(self, query: str) -> bool:
         lower = query.lower()
