@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,12 +9,27 @@ import {
   StyleSheet,
 } from 'react-native';
 import api from '../services/api';
+import { enqueueMessage, flushOfflineQueue } from '../services/offlineQueue';
+import { useMobileWebSocket } from '../hooks/useMobileWebSocket';
 
-export default function ChatScreen() {
+export default function ChatScreen({ route }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [useRag, setUseRag] = useState(false);
   const [loading, setLoading] = useState(false);
+  const { connected } = useMobileWebSocket();
+
+  useEffect(() => {
+    if (route?.params?.presetPrompt) {
+      setInput(route.params.presetPrompt);
+    }
+  }, [route?.params?.presetPrompt]);
+
+  useEffect(() => {
+    if (connected) {
+      flushOfflineQueue().catch(() => {});
+    }
+  }, [connected]);
 
   const handleSend = async () => {
     if (!input.trim() || loading) return;
@@ -29,9 +44,10 @@ export default function ChatScreen() {
         { id: `${Date.now()}-ai`, role: 'assistant', content: data.response },
       ]);
     } catch (err) {
+      await enqueueMessage(text, useRag);
       setMessages((prev) => [
         ...prev,
-        { id: `${Date.now()}-err`, role: 'assistant', content: `Error: ${err.message}` },
+        { id: `${Date.now()}-err`, role: 'assistant', content: `Queued offline (${err.message})` },
       ]);
     } finally {
       setLoading(false);
@@ -41,7 +57,9 @@ export default function ChatScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.ragBar}>
-        <Text style={styles.ragLabel}>RAG Knowledge Base</Text>
+        <Text style={styles.ragLabel}>
+          RAG Knowledge Base {connected ? '• Live' : '• Offline'}
+        </Text>
         <Switch value={useRag} onValueChange={setUseRag} />
       </View>
       <FlatList
