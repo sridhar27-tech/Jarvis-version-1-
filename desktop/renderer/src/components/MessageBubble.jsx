@@ -4,6 +4,7 @@
  */
 
 import React from 'react';
+import MarkdownRenderer from './MarkdownRenderer';
 
 const MessageBubble = ({ role, content, timestamp, isVoice, isError }) => {
   const formatTime = (isoString) => {
@@ -28,7 +29,7 @@ const MessageBubble = ({ role, content, timestamp, isVoice, isError }) => {
       </div>
       
       <div className="message-content">
-        {content}
+        <MarkdownRenderer text={content} />
       </div>
     </div>
   );
