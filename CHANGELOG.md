@@ -5,6 +5,17 @@ All notable changes to JARVIS AI Assistant will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-25
+
+### Added
+- **Plugin & Scheduler Core**: Dynamic `PluginManager`, `TaskScheduler`, and REST APIs (`/api/plugins`, `/api/scheduler`)
+- **Observability & Audit**: `MetricsCollector`, `/api/metrics`, `/api/health/detailed`, `AuditLogger`, and `/api/audit/logs`
+- **Skills & Prompt Library**: `CalculatorSkill`, `SystemInfoSkill`, `NoteSkill`, `ReminderSkill`, and `PromptLibrary` (`/api/prompts`)
+- **Streaming & GitHub**: `/chat/stream` Server-Sent Events (SSE) endpoint and GitHub integration (`/api/github`)
+- **Desktop v2.1**: Command Palette (`Ctrl+K`), Knowledge Base RAG panel, Plugins panel, Prompt Library modal, System Metrics modal, Markdown export & rendering
+- **Mobile v2.1**: Offline message queue with auto-retry, PromptTemplatesScreen, ConversationHistoryScreen, and ThemeContext
+- **CLI, Security, & Docs**: `stream-ask`, `plugins`, `metrics`, `prompts`, `export-chat`, `SECURITY.md`, Dependabot, and `docs/ARCHITECTURE.md`
+
 ## [2.0.0] - 2026-12-24
 
 ### Added

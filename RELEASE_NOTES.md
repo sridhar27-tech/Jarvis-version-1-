@@ -1,3 +1,14 @@
+# JARVIS AI Assistant v2.1.0 - Release Notes
+
+## What's New in v2.1.0
+- **Plugin System & Background Scheduler**: Discover, enable/disable, and reload plugins dynamically; schedule interval tasks.
+- **Observability & Security Audit**: Live request/latency metrics, detailed health checks, and filtered audit logs.
+- **New Skills & Prompt Library**: Safe AST calculator, host telemetry, persistent markdown notes, reminders, and reusable prompt templates.
+- **SSE Streaming & Export**: `/chat/stream` token streaming and JSON/Markdown conversation backup.
+- **Desktop & Mobile v2.1**: `Ctrl+K` Command Palette, RAG Knowledge Base UI, Mobile offline queue, and history search.
+
+---
+
 # JARVIS AI Assistant v2.0.0 - Release Notes
 
 ## What's New in v2.0.0

@@ -423,6 +423,8 @@ docker run -p 8000:8000 jarvis-backend
 
 ## ☁️ Cloud Deployment Guides
 
+- [API v2.1 Reference](docs/API_V2_1.md)
+- [System Architecture](docs/ARCHITECTURE.md)
 - [AWS EC2 & ECS Guide](docs/DEPLOYMENT_AWS.md)
 - [Azure Container Apps Guide](docs/DEPLOYMENT_AZURE.md)
 - [Railway Deployment Guide](docs/DEPLOYMENT_RAILWAY.md)
