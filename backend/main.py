@@ -33,6 +33,9 @@ from api.scheduler_routes import router as scheduler_router
 from api.metrics_routes import router as metrics_router
 from api.audit_routes import router as audit_router
 from api.export_routes import router as export_router
+from api.prompt_routes import router as prompt_router
+from api.github_routes import router as github_router
+from api.stream_routes import router as stream_router
 from api.middleware import (
     RequestLoggingMiddleware,
     RateLimitMiddleware,
@@ -97,6 +100,9 @@ app.include_router(scheduler_router)
 app.include_router(metrics_router)
 app.include_router(audit_router)
 app.include_router(export_router)
+app.include_router(prompt_router)
+app.include_router(github_router)
+app.include_router(stream_router)
 
 @app.get("/")
 async def root():
