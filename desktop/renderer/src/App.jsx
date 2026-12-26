@@ -18,6 +18,11 @@ import PluginsPanel from './components/PluginsPanel';
 import PromptLibraryModal from './components/PromptLibraryModal';
 import SystemMetricsModal from './components/SystemMetricsModal';
 import ConversationExportButton from './components/ConversationExportButton';
+import FeatureFlagsModal from './components/FeatureFlagsModal';
+import AnalyticsModal from './components/AnalyticsModal';
+import TodoPanel from './components/TodoPanel';
+import NotificationsDrawer from './components/NotificationsDrawer';
+import ClipboardHistoryModal from './components/ClipboardHistoryModal';
 import { useWebSocket } from './hooks/useWebSocket';
 
 const App = () => {
@@ -36,6 +41,11 @@ const App = () => {
   const [showPlugins, setShowPlugins] = useState(false);
   const [showPrompts, setShowPrompts] = useState(false);
   const [showMetrics, setShowMetrics] = useState(false);
+  const [showFlags, setShowFlags] = useState(false);
+  const [showAnalytics, setShowAnalytics] = useState(false);
+  const [showTodos, setShowTodos] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [showClipboard, setShowClipboard] = useState(false);
   const [user, setUser] = useState(() => {
     const username = localStorage.getItem('jarvis_user');
     return username ? { username } : null;
@@ -318,6 +328,11 @@ const App = () => {
             { id: 'prompts', label: 'Open Prompt Library', run: () => setShowPrompts(true) },
             { id: 'plugins', label: 'Manage Plugins', run: () => setShowPlugins(true) },
             { id: 'metrics', label: 'View System Metrics', run: () => setShowMetrics(true) },
+            { id: 'flags', label: 'Manage Feature Flags', run: () => setShowFlags(true) },
+            { id: 'analytics', label: 'View Usage Analytics', run: () => setShowAnalytics(true) },
+            { id: 'todos', label: 'Open Tasks & TODOs', run: () => setShowTodos(true) },
+            { id: 'notifications', label: 'Open Notifications', run: () => setShowNotifications(true) },
+            { id: 'clipboard', label: 'Open Clipboard History', run: () => setShowClipboard(true) },
             { id: 'settings', label: 'Open Settings', run: () => setShowSettings(true) },
           ]}
         />
@@ -341,6 +356,28 @@ const App = () => {
 
       {showMetrics && (
         <SystemMetricsModal backendUrl={backendUrl} onClose={() => setShowMetrics(false)} />
+      )}
+
+      {showFlags && (
+        <FeatureFlagsModal backendUrl={backendUrl} onClose={() => setShowFlags(false)} />
+      )}
+
+      {showAnalytics && (
+        <AnalyticsModal backendUrl={backendUrl} onClose={() => setShowAnalytics(false)} />
+      )}
+
+      {showTodos && <TodoPanel onClose={() => setShowTodos(false)} />}
+
+      {showNotifications && (
+        <NotificationsDrawer backendUrl={backendUrl} onClose={() => setShowNotifications(false)} />
+      )}
+
+      {showClipboard && (
+        <ClipboardHistoryModal
+          backendUrl={backendUrl}
+          onInsert={(txt) => setInputMessage(txt)}
+          onClose={() => setShowClipboard(false)}
+        />
       )}
     </div>
   );
