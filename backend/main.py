@@ -36,6 +36,10 @@ from api.export_routes import router as export_router
 from api.prompt_routes import router as prompt_router
 from api.github_routes import router as github_router
 from api.stream_routes import router as stream_router
+from api.feature_flag_routes import router as feature_flag_router
+from api.webhook_routes import router as webhook_router
+from api.analytics_routes import router as analytics_router
+from api.tag_routes import router as tag_router
 from api.middleware import (
     RequestLoggingMiddleware,
     RateLimitMiddleware,
@@ -103,6 +107,10 @@ app.include_router(export_router)
 app.include_router(prompt_router)
 app.include_router(github_router)
 app.include_router(stream_router)
+app.include_router(feature_flag_router)
+app.include_router(webhook_router)
+app.include_router(analytics_router)
+app.include_router(tag_router)
 
 @app.get("/")
 async def root():
