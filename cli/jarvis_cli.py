@@ -29,7 +29,7 @@ def print_jarvis_header():
     header = """
     ╔═══════════════════════════════════════════════╗
     ║                                               ║
-    ║          J.A.R.V.I.S  CLI v2.1.0            ║
+    ║          J.A.R.V.I.S  CLI v2.2.0            ║
     ║     Just A Rather Very Intelligent System     ║
     ║                                               ║
     ╚═══════════════════════════════════════════════╝
@@ -356,6 +356,33 @@ def stream_ask(question: str):
                 if "delta" in payload:
                     print(payload["delta"], end="", flush=True)
         print()
+
+@cli.command()
+def flags():
+    """List JARVIS feature flags"""
+    if not check_backend():
+        print_colored("Error: Backend server is not running!", "red")
+        return
+    resp = requests.get(f"{BACKEND_URL}/api/flags", timeout=10)
+    print_colored(json.dumps(resp.json(), indent=2), "cyan")
+
+@cli.command()
+def analytics():
+    """Display JARVIS usage analytics summary"""
+    if not check_backend():
+        print_colored("Error: Backend server is not running!", "red")
+        return
+    resp = requests.get(f"{BACKEND_URL}/api/analytics/summary", timeout=10)
+    print_colored(json.dumps(resp.json(), indent=2), "green")
+
+@cli.command()
+def notifications():
+    """List JARVIS notifications"""
+    if not check_backend():
+        print_colored("Error: Backend server is not running!", "red")
+        return
+    resp = requests.get(f"{BACKEND_URL}/api/notifications", timeout=10)
+    print_colored(json.dumps(resp.json(), indent=2), "yellow")
 
 if __name__ == '__main__':
     cli()
