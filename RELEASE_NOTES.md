@@ -1,3 +1,13 @@
+# JARVIS AI Assistant v2.2.0 - Release Notes
+
+## What's New in v2.2.0
+- **Feature Flags & Webhooks**: Runtime feature toggling and HMAC-SHA256 signed webhook deliveries.
+- **Analytics, Tagging & Rate Limiting**: Usage tracking, topic auto-tagging, and token-bucket throttling.
+- **New Productivity Skills**: Unit converter, secure password generator, Pomodoro timer, and JSON-backed TODO list.
+- **Desktop v2.2**: Feature Flags, Analytics, TODOs, Notifications, and Clipboard History panels integrated into Command Palette.
+
+---
+
 # JARVIS AI Assistant v2.1.0 - Release Notes
 
 ## What's New in v2.1.0
