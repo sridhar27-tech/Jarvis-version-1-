@@ -1,0 +1,1 @@
+﻿{ "version": "2.0.0", "character_system": "enabled", "features": ["multi_character", "voice_synthesis", "analytics"] }
