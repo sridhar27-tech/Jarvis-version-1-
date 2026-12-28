@@ -1,47 +1,62 @@
-"""
-Conversation Export & Import REST API Routes for JARVIS v2.1
-"""
+﻿from flask import Blueprint, request, jsonify, send_file
+import json
+from backend.services.character_state_persistence import CharacterStatePersistence
 
-from datetime import datetime
-from typing import List
-from fastapi import APIRouter, Query
-from fastapi.responses import PlainTextResponse
-from pydantic import BaseModel
-from core.memory import memory
+export_bp = Blueprint('export', __name__)
+persistence = CharacterStatePersistence()
 
-router = APIRouter(prefix="/api/export", tags=["Conversations"])
+@export_bp.route('/character/export/<character_name>', methods=['GET'])
+def export_character(character_name):
+    try:
+        state = persistence.load_state(character_name)
+        
+        if not state:
+            return jsonify({'error': 'No state found for character'}), 404
+        
+        # Create export data
+        export_data = {
+            'character': character_name,
+            'state': state,
+            'version': '1.0'
+        }
+        
+        return jsonify(export_data)
+    
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
+@export_bp.route('/character/import', methods=['POST'])
+def import_character():
+    try:
+        data = request.get_json()
+        
+        if not data or 'character' not in data or 'state' not in data:
+            return jsonify({'error': 'Invalid import data'}), 400
+        
+        character = data['character']
+        state = data['state']
+        
+        success = persistence.save_state(character, state)
+        
+        if success:
+            return jsonify({'success': True, 'message': 'Character imported successfully'})
+        else:
+            return jsonify({'error': 'Failed to import character'}), 500
+    
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
-class ExportMessage(BaseModel):
-    role: str
-    content: str
-    timestamp: str = ""
-
-
-class ImportBackupRequest(BaseModel):
-    messages: List[ExportMessage]
-
-
-@router.get("/history")
-async def export_history(format: str = Query(default="json", pattern="^(json|markdown)$")):
-    """Export conversation history as JSON or Markdown."""
-    messages = memory.get_history()
-    if format == "markdown":
-        lines = [f"# JARVIS Conversation Export ({datetime.utcnow().isoformat()})", ""]
-        for msg in messages:
-            role = "User" if msg.get("role") == "user" else "JARVIS"
-            lines.append(f"### {role} ({msg.get('timestamp', '')})")
-            lines.append(msg.get("content", ""))
-            lines.append("")
-        return PlainTextResponse("\n".join(lines), media_type="text/markdown")
-    return {"exported_at": datetime.utcnow().isoformat(), "count": len(messages), "messages": messages}
-
-
-@router.post("/import")
-async def import_history(payload: ImportBackupRequest):
-    """Import conversation messages into memory."""
-    imported = 0
-    for msg in payload.messages:
-        memory.add_message(msg.role, msg.content)
-        imported += 1
-    return {"imported": imported}
+@export_bp.route('/character/export/all', methods=['GET'])
+def export_all_characters():
+    try:
+        all_states = persistence.load_all_states()
+        
+        export_data = {
+            'characters': all_states,
+            'version': '1.0'
+        }
+        
+        return jsonify(export_data)
+    
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
