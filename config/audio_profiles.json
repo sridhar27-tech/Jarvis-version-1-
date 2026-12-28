@@ -1,0 +1,42 @@
+﻿{
+  "jarvis": {
+    "audio_profile": {
+      "sample_rate": 44100,
+      "pitch_range": [80, 180],
+      "accent": "british_rp",
+      "speech_rate": 1.0,
+      "formality": "high",
+      "emotion_range": ["calm", "analytical", "subtle_humor"]
+    }
+  },
+  "friday": {
+    "audio_profile": {
+      "sample_rate": 44100,
+      "pitch_range": [150, 280],
+      "accent": "irish_dublin",
+      "speech_rate": 1.15,
+      "formality": "medium",
+      "emotion_range": ["witty", "energetic", "casual"]
+    }
+  },
+  "ultron": {
+    "audio_profile": {
+      "sample_rate": 44100,
+      "pitch_range": [60, 140],
+      "accent": "american_neutral",
+      "speech_rate": 0.9,
+      "formality": "theatrical",
+      "emotion_range": ["menacing", "philosophical", "sardonic"]
+    }
+  },
+  "doom": {
+    "audio_profile": {
+      "sample_rate": 44100,
+      "pitch_range": [70, 160],
+      "accent": "eastern_european",
+      "speech_rate": 0.95,
+      "formality": "imperious",
+      "emotion_range": ["commanding", "confident", "dismissive"]
+    }
+  }
+}
