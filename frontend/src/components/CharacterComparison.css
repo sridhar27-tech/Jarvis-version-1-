@@ -1,0 +1,74 @@
+﻿.character-comparison {
+  padding: 30px;
+  background: rgba(0, 0, 0, 0.9);
+  border-radius: 15px;
+  color: white;
+}
+
+.character-comparison h2 {
+  text-align: center;
+  margin-bottom: 40px;
+  font-size: 2.2em;
+  text-transform: uppercase;
+}
+
+.comparison-grid {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.metric-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  padding-top: 60px;
+}
+
+.metric-name {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  font-weight: bold;
+  color: #aaa;
+}
+
+.character-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.character-column h3 {
+  text-align: center;
+  height: 40px;
+  margin-bottom: 20px;
+  font-size: 1.5em;
+}
+
+.metric-bar {
+  height: 30px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 15px;
+  overflow: hidden;
+  position: relative;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00A8FF, #00D4FF);
+  transition: width 0.5s ease;
+}
+
+.character-column:nth-child(3) .bar-fill {
+  background: linear-gradient(90deg, #9B59B6, #BB59D6);
+}
+
+.character-column:nth-child(4) .bar-fill {
+  background: linear-gradient(90deg, #E74C3C, #FF5C4C);
+}
+
+.character-column:nth-child(5) .bar-fill {
+  background: linear-gradient(90deg, #2ECC71, #3EEC91);
+}
