@@ -1,0 +1,86 @@
+﻿/* Character-specific themes */
+:root {
+  --theme-color: #00A8FF;
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #1a1a1a;
+}
+
+.App[data-character=\"jarvis\"] {
+  --theme-color: #00A8FF;
+  --accent-glow: rgba(0, 168, 255, 0.5);
+}
+
+.App[data-character=\"friday\"] {
+  --theme-color: #9B59B6;
+  --accent-glow: rgba(155, 89, 182, 0.5);
+}
+
+.App[data-character=\"ultron\"] {
+  --theme-color: #E74C3C;
+  --accent-glow: rgba(231, 76, 60, 0.5);
+}
+
+.App[data-character=\"doom\"] {
+  --theme-color: #2ECC71;
+  --accent-glow: rgba(46, 204, 113, 0.5);
+}
+
+.app-header {
+  background: var(--bg-secondary);
+  padding: 20px;
+  border-bottom: 2px solid var(--theme-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.app-header h1 {
+  color: var(--theme-color);
+  text-shadow: 0 0 20px var(--accent-glow);
+  margin: 0;
+  font-size: 2.5em;
+  letter-spacing: 3px;
+}
+
+.character-toggle {
+  background: transparent;
+  border: 2px solid var(--theme-color);
+  color: var(--theme-color);
+  padding: 12px 24px;
+  font-size: 1em;
+  cursor: pointer;
+  border-radius: 5px;
+  transition: all 0.3s ease;
+}
+
+.character-toggle:hover {
+  background: var(--theme-color);
+  color: white;
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+
+.ai-interface {
+  min-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-indicator {
+  border: 3px solid var(--theme-color);
+  padding: 20px 40px;
+  border-radius: 10px;
+  font-size: 1.5em;
+  color: var(--theme-color);
+  animation: pulse-glow 2s infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+  50% {
+    box-shadow: 0 0 40px var(--accent-glow);
+  }
+}
