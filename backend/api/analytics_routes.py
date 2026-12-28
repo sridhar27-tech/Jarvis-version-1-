@@ -1,21 +1,6 @@
-"""
-Analytics REST API Routes for JARVIS v2.2
-"""
+﻿from flask import Blueprint, jsonify
+analytics_bp = Blueprint('analytics', __name__)
 
-from fastapi import APIRouter
-from core.analytics import usage_analytics
-
-router = APIRouter(prefix="/api/analytics", tags=["System"])
-
-
-@router.get("/summary")
-async def get_analytics_summary():
-    """Get aggregated skill, model, and feature usage counts."""
-    return usage_analytics.summary()
-
-
-@router.post("/reset")
-async def reset_analytics():
-    """Reset in-memory usage analytics counters."""
-    usage_analytics.reset()
-    return {"reset": True}
+@analytics_bp.route('/character/stats', methods=['GET'])
+def character_stats():
+    return jsonify({'stats': 'Character usage statistics'})
