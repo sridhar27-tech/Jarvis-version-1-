@@ -1,0 +1,1 @@
+﻿class HandlerA:\n    pass
