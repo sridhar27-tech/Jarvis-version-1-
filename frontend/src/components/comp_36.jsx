@@ -1,0 +1,1 @@
+﻿.component-c { color: red; }
