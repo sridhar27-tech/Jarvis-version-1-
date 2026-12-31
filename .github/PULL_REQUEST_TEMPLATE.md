@@ -1,13 +1,6 @@
-## Summary
-Describe the changes in this pull request.
+﻿## Changes
 
-## Type of Change
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Documentation update
-- [ ] Refactor / chore
+## Testing
 
 ## Checklist
-- [ ] Backend unit tests pass (`python -m unittest discover -s tests`)
-- [ ] Desktop Vite build passes (`npm run build`)
-- [ ] Documentation updated where applicable
+- [ ] Tests added
