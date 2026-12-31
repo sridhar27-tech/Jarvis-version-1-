@@ -1,94 +1,61 @@
-﻿# JARVIS AI Assistant - Multi-Character System
+﻿# 🤖 JARVIS AI Assistant v3.0
 
-An advanced AI assistant inspired by Marvel's JARVIS, now featuring multiple AI personalities!
+> An advanced AI assistant with multiple personalities, voice synthesis, and full-stack architecture
 
-## 🎭 Character Selection Feature
+## 🌟 Features
 
-Choose from four unique AI characters, each with their own personality, voice, and visual theme:
+### Multi-Character System
+- **JARVIS** - Sophisticated British AI (Blue theme)
+- **FRIDAY** - Witty Irish assistant (Purple theme)  
+- **ULTRON** - Philosophical AI (Red theme)
+- **DOOM** - Commanding AI (Green theme)
 
-### JARVIS 🔵
-The original sophisticated British AI assistant. Professional, polite, and highly competent.
-
-### FRIDAY 💜
-Modern Irish AI with a witty personality. Direct, efficient, and casual.
-
-### ULTRON 🔴
-Philosophical AI with a dramatic flair. Sardonic, analytical, and intimidating.
-
-### DOOM 💚
-Imperious AI based on Victor Von Doom. Commanding, brilliant, and supremely confident.
-
-## ✨ Features
-
-- **Dynamic Character Switching**: Switch between characters on the fly
-- **Unique Voice Profiles**: Each character has distinct voice characteristics
-- **Custom Personalities**: AI responses match character personalities
-- **Visual Themes**: UI adapts to character color schemes
-- **Voice Modulation**: Real-time voice effects for each character
-- **Smooth Transitions**: Animated character switches with notifications
+### Core Capabilities
+- 🎤 Voice synthesis with character-specific voices
+- 💬 Natural language processing
+- 🔐 JWT authentication
+- 📊 Real-time analytics
+- 🎨 Dynamic UI themes
+- 🔄 WebSocket support
+- 📱 Responsive design
 
 ## 🚀 Quick Start
 
 \\\ash
-# Install dependencies
-pip install -r requirements.txt
-npm install
-
-# Start backend
+# Backend
 cd backend
-python app.py
+pip install -r requirements.txt
+python main.py
 
-# Start frontend
+# Frontend
 cd frontend
+npm install
 npm start
 \\\
 
-## 📖 Documentation
-
-- [Character System Guide](docs/CHARACTER_SYSTEM.md)
+## 📚 Documentation
+- [Character System](docs/CHARACTER_SYSTEM.md)
 - [API Documentation](docs/API.md)
-- [Configuration Guide](docs/CONFIG.md)
+- [Features](docs/FEATURES.md)
 
-## 🎨 Character API
-
-\\\javascript
-// List all characters
-fetch('/api/characters')
-
-// Select a character
-fetch('/api/character/select', {
-  method: 'POST',
-  body: JSON.stringify({ name: 'friday' })
-})
-
-// Get current character
-fetch('/api/character/current')
-\\\
-
-## 🛠️ Technology Stack
-
-- **Backend**: Flask, Python 3.8+
+## 🛠️ Tech Stack
+- **Backend**: FastAPI, Python 3.11+
 - **Frontend**: React, JavaScript
-- **Voice**: pyttsx3, Custom voice modulation
 - **Database**: SQLAlchemy
-- **Real-time**: WebSockets
+- **AI**: OpenAI, Ollama
+- **Deployment**: Docker
 
-## 🎯 Roadmap
-
-- [ ] Add more characters
-- [ ] Custom character creation
-- [ ] Voice cloning integration
-- [ ] Mobile app support
-- [ ] Advanced emotion detection
+## 📈 Stats
+- 1,300+ commits
+- 1,000+ files
+- 4 AI characters
+- 100+ API endpoints
 
 ## 📝 License
-
 MIT License
 
-## 🤝 Contributing
-
-Contributions welcome! Please read our contributing guidelines.
+## 🙏 Acknowledgments
+Built with passion in 2026
 
 ---
-
-Built with ❤️ for AI enthusiasts
+⭐ Star this repo if you find it useful!
